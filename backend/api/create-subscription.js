@@ -4,7 +4,7 @@ import { sendEmail, welcomeEmail, magicLinkEmail } from "../lib/email.js";
 import { genReferralCode, findPartner, findReferrer, creditReferrer, REFERRER_CREDIT_CENTS } from "../lib/referral.js";
 import { findNeighborhoodPromo, neighborhoodPriceCents, neighborhoodPlans } from "../lib/promos.js";
 import { findOrCreateShopifyCustomer, linkStripeOnShopify } from "../lib/shopify.js";
-import { hashPassword, makeMagicToken } from "../lib/auth.js";
+import { hashPassword, verifyPassword, makeMagicToken, verifyStaffToken } from "../lib/auth.js";
 import { subscribeToMailchimp } from "../lib/mailchimp.js";
 import { siteUrl } from "../lib/site.js";
 import { rateLimit, clientIp } from "../lib/ratelimit.js";
@@ -37,6 +37,16 @@ export default async function handler(req, res) {
     if (!bins) return res.status(400).json({ error: "Invalid bin count." });
     if (!pm) return res.status(400).json({ error: "Missing payment method." });
     if (!b.email) return res.status(400).json({ error: "Missing email." });
+
+    // ---- Staff powers need a staff token ----
+    // phone_signup / migrate / start_date skip the service-area check and today's charge, so
+    // they are honoured only with the signed token the admin dashboard puts in its staff links.
+    // Refused outright rather than quietly ignored: falling back to a normal sign-up would
+    // charge a migrating customer today when staff meant to schedule them.
+    const staff = !!verifyStaffToken(b.staff_token);
+    if ((b.phone_signup || b.migrate || b.start_date) && !staff) {
+      return res.status(403).json({ error: "This staff sign-up link has expired or is not valid. Open it again from the admin dashboard (Add a customer)." });
+    }
 
     // ---- Service area ----
     // Hard stop for out-of-area sign-ups (the public form's ZIP dropdown only warned; this is the
@@ -176,8 +186,19 @@ export default async function handler(req, res) {
     const totalDiscount = Math.min(discountCents, maxDiscount);
     const firstAmount = amount - totalDiscount;
     const myReferralCode = (existing && existing.metadata && existing.metadata.referral_code) || genReferralCode(b.first_name);
-    // account password (for login) — hash now; keep existing if not re-supplied
-    const pwHash = b.password ? hashPassword(b.password) : ((existing && existing.metadata && existing.metadata.pw) || "");
+    // ---- Account password ----
+    // The public form must never set or replace the password of a record that already exists:
+    // knowing someone's email would be enough to take over their login, dashboard and billing
+    // portal. It may set one only on a bare abandoned-cart lead (no password, not signed up).
+    // Staff (token-verified) keep the old behaviour. When a typed password is not saved, the
+    // real owner is emailed a login link below instead, which only the inbox owner can use.
+    const LEAD_STATES = { incomplete: 1, abandoned_emailed: 1, abandoned_emailed_2: 1 };
+    const em0 = (existing && existing.metadata) || {};
+    const existingPw = em0.pw || "";
+    const mayWritePw = !existing || staff || (!existingPw && LEAD_STATES[em0.signup_status || ""]);
+    const pwHash = (b.password && mayWritePw) ? hashPassword(b.password) : existingPw;
+    // A typed password that was not saved and doesn't already match: send a login link.
+    const sendAccessLink = !!(b.password && !mayWritePw && !(existingPw && verifyPassword(b.password, existingPw)));
 
     // Stripe DELETES a metadata key when its value is an empty string, which makes the
     // field vanish from downstream tools (Zapier can't map a key that isn't there).
@@ -359,9 +380,10 @@ export default async function handler(req, res) {
     const manageUrl = siteUrl("/pages/account"); // log in, then manage (no direct id-based access)
     const emailExtras = { referralCode: myReferralCode };
 
-    // Phone/admin sign-up with no password (staff filled the form on a call):
+    // Phone/admin sign-up with no password (staff filled the form on a call), or a public
+    // sign-up for an existing account whose typed password was not saved (see pwHash above):
     // email the customer a secure link to log in and set their own password.
-    if (b.phone_signup && !b.password) {
+    if ((b.phone_signup && !b.password) || sendAccessLink) {
       try {
         const nonce = crypto.randomBytes(9).toString("hex");
         await stripe("customers/" + customer.id, "POST", { metadata: { auth_nonce: nonce } });

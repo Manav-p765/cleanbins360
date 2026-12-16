@@ -330,6 +330,8 @@
   //                          NO Workiz lead — suppressed by a flag the Workiz Zap filters on)
   var migrateMode = /[?&]migrate=1/.test(location.search);
   var phoneMode = /[?&]phone=1/.test(location.search) || migrateMode;
+  // Signed token from the admin dashboard's staff links; the backend refuses staff powers without it.
+  var staffToken = (function () { var m = location.search.match(/[?&]staff=([^&#]+)/); try { return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return ''; } })();
   if (phoneMode) {
     // Staff may sign up a customer just outside the service area as an exception. The ZIP field
     // is a dropdown of in-area codes plus "not listed", so on a phone sign-up it becomes a plain
@@ -666,7 +668,8 @@
       coupon_code: fd.get('coupon_code') || '', referral_code: fd.get('referral_code') || '',
       phone_signup: phoneMode,
       migrate: migrateMode,
-      start_date: migrateMode ? (fd.get('start_date') || '') : ''
+      start_date: migrateMode ? (fd.get('start_date') || '') : '',
+      staff_token: phoneMode ? staffToken : ''
     };
   }
 

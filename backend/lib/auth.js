@@ -30,6 +30,13 @@ function readToken(token) {
 export function makeMagicToken(customerId, nonce, ttlSec = 900) { return makeToken({ t: "magic", cid: customerId, n: nonce }, ttlSec); }
 export function verifyMagicToken(token) { const d = readToken(token); return d && d.t === "magic" ? d : null; }
 
+// Staff sign-up token. The admin dashboard puts it in its "New customer" / "Migrate" links, and
+// the sign-up form passes it back. Only a request carrying it may use the staff-only powers
+// (skip the service-area check, skip today's charge with a start date). Without it, anyone could
+// add phone_signup to the public form's request themselves.
+export function makeStaffToken(ttlSec = 43200) { return makeToken({ t: "staff" }, ttlSec); }
+export function verifyStaffToken(token) { const d = readToken(token); return d && d.t === "staff" ? d : null; }
+
 // Estimate link token. The customer opens this WITHOUT logging in - they may not have an
 // account yet - so it carries the invoice it is for and nothing else, and it only ever grants
 // sight of that one estimate. Default life is a little longer than the 15-day expiry so the
