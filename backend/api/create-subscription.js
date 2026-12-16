@@ -197,9 +197,16 @@ export default async function handler(req, res) {
     const em0 = (existing && existing.metadata) || {};
     const existingPw = em0.pw || "";
     const mayWritePw = !existing || (!existingPw && LEAD_STATES[em0.signup_status || ""]);
-    const pwHash = (b.password && mayWritePw) ? hashPassword(b.password) : existingPw;
+    // A typed password that can't be saved and doesn't match the stored one CLEARS the stored one.
+    // Otherwise someone could sign up first under another person's email with a password of their
+    // own, and keep using it once the real owner signed up onto the same record. Clearing it means
+    // the only way in is the login link emailed below, which only the inbox owner receives; the
+    // dashboard then lets them create a new password.
+    const pwMatches = !!(b.password && existingPw && verifyPassword(b.password, existingPw));
+    const pwHash = (b.password && mayWritePw) ? hashPassword(b.password)
+      : (b.password && !pwMatches) ? "" : existingPw;
     // A typed password that was not saved and doesn't already match: send a login link.
-    const sendAccessLink = !!(b.password && !mayWritePw && !(existingPw && verifyPassword(b.password, existingPw)));
+    const sendAccessLink = !!(b.password && !mayWritePw && !pwMatches);
 
     // Stripe DELETES a metadata key when its value is an empty string, which makes the
     // field vanish from downstream tools (Zapier can't map a key that isn't there).
