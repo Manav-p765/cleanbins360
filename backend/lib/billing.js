@@ -11,7 +11,7 @@
 //   * proration_behavior is always "none", so a price change never charges or credits now.
 //   * A subscription is never cancelled before its replacement exists and is verified.
 import { stripe, findCustomerByEmail } from "./stripe.js";
-import { WORKIZ } from "./workiz-data.js";
+import { WORKIZ } from "./workiz.js";
 
 // Day label in the business's own timezone. Renewal and resume dates must read in Pacific,
 // not UTC, or a date set for the 28th shows as the 27th to the office.

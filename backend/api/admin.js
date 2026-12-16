@@ -7,7 +7,7 @@ import { makeAdminSession, verifyAdminSession, adminCookie, clearAdminCookie, ge
 import { sendEmail, magicLinkEmail, estimateEmail } from "../lib/email.js";
 import { rateLimit, clientIp } from "../lib/ratelimit.js";
 import { siteUrl, SITE_ORIGIN, backendUrl } from "../lib/site.js";
-import { WORKIZ } from "../lib/workiz-data.js";
+import { WORKIZ } from "../lib/workiz.js";
 import { workizConfigured, workizByEmail } from "../lib/workiz-api.js";
 import { NEW_PRICING, PRICING_VERSION, PLAN_BY_MONTHS, INCLUDED_BINS, newTotalCents, binPricedItem, productIdOf, itemTotalCents,
   applyItemVerified, planRecreate, recreateVerified, repriceAudit, repriceOne, checkReprice, undoReprice, findOrphans, pool,
