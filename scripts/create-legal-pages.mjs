@@ -70,7 +70,7 @@ const terms = `
 
 <h2>3. Subscriptions &amp; Billing</h2>
 <ul>
-<li>Plans include <strong>Monthly</strong> (6-month minimum), <strong>Quarterly</strong> (4-quarter minimum), and <strong>On Demand</strong> (no commitment).</li>
+<li>Plans include <strong>Monthly</strong> (12-service minimum), <strong>Every 2 Months</strong> (6-service minimum), <strong>Quarterly</strong> (4-service minimum), <strong>Twice A Year</strong> (2-service minimum), and <strong>On Demand</strong> (no commitment). Each recurring plan's minimum is about 12 months of cleaning.</li>
 <li>Your <strong>first service is charged on the day you sign up</strong>. Subsequent charges occur on the <strong>1st of the month</strong> in which your service is scheduled.</li>
 <li>By subscribing, you authorize recurring charges to your saved payment method until you cancel, subject to your plan's minimum commitment.</li>
 </ul>

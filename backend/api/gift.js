@@ -13,7 +13,7 @@ import { backendUrl, siteUrl } from "../lib/site.js";
 import { rateLimit, clientIp } from "../lib/ratelimit.js";
 import { parseZipCityRules, areaDecision } from "../lib/geo.js";
 import { GIFT_PACKAGES, INCLUDED_BINS, EXTRA_BIN_CENTS, MAX_BINS, REDEEM_BY, REDEEM_PHONE,
-  priceGift, priceCart, createGiftCheckout, completeGiftSession, testKeyOk, MAX_ITEMS } from "../lib/gift.js";
+  priceGift, priceCart, createGiftCheckout, completeGiftSession, MAX_ITEMS } from "../lib/gift.js";
 
 // The same service area as a normal sign-up, by the client's instruction. Read from the same
 // SERVICE_ZIPS override so the two can never drift apart; the labels are only for the dropdown
@@ -42,9 +42,8 @@ export default async function handler(req, res) {
   // order again at checkout, so an edited page can only ever misinform the buyer, not
   // undercharge them.
   if (action === "packages") {
-    const showTest = testKeyOk(decodeURIComponent((url.match(/[?&]test=([^&#]+)/) || [])[1] || ""));
     const packages = Object.entries(GIFT_PACKAGES)
-      .filter(([, p]) => !p.hidden || showTest)
+      .filter(([, p]) => !p.hidden)
       .map(([id, p]) => ({
       id, name: p.name, blurb: p.blurb, tagline: p.tagline,
       cleanings: p.cleanings, binned: p.binned,
@@ -81,11 +80,10 @@ export default async function handler(req, res) {
         : [{ pkgId: String(b.package || ""), bins: b.bins }];
       if (raw.length > MAX_ITEMS) throw new Error("That is more than " + MAX_ITEMS + " packages — please call us and we'll sort it out.");
 
-      // A hidden package is only sellable with the test key. Without this a stranger who
-      // learned the id could buy a real cleaning for 50 cents.
+      // A hidden package is never sellable, even to someone who learned its id.
       for (const it of raw) {
         const id = String(it.pkgId || it.package || "");
-        if ((GIFT_PACKAGES[id] || {}).hidden && !testKeyOk(b.test_key)) {
+        if ((GIFT_PACKAGES[id] || {}).hidden) {
           throw new Error("Pick one of the gift packages.");
         }
       }

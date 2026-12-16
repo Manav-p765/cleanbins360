@@ -56,26 +56,10 @@ export const GIFT_PACKAGES = {
     blurb: "One-week rental including drop-off, pick-up and disposal. Up to 1 ton included",
     tagline: "",
   },
-  // A real 50c purchase, so the office can walk the WHOLE flow once -- pay, receive the
-  // certificate email, find it in the dashboard, redeem it -- without a refund to chase.
-  // Hidden: it is only listed, and only sellable, when the request carries the test key, or a
-  // stranger could buy a real cleaning for 50 cents. Delete it once the season is proven.
-  test: {
-    name: "TEST PURCHASE - not a real gift", baseCents: 50, cleanings: 1, binned: true,
-    // Its own extra-bin rate, so changing the bin count while testing costs cents rather than
-    // the real $15 a bin. Without this, testing 3 bins would charge $15.50.
-    extraCents: 25,
-    blurb: "End-to-end test. Charges 50 cents and behaves exactly like a real gift",
-    tagline: "For staff testing only.", hidden: true,
-  },
+  // The 50-cent "test" package that lived here was removed in Dec 2026 once the gift season
+  // was proven. Certificates already bought with it still display (by id) and redeem; it can
+  // no longer be bought. A package marked hidden: true is never listed or sold.
 };
-
-// Default is deliberately not a guessable word. Override with GIFT_TEST_KEY in Vercel to
-// rotate it, or set it to an empty string to switch the test package off entirely.
-export const TEST_KEY = process.env.GIFT_TEST_KEY === undefined ? "cb360-e2e-7Q4MX2" : process.env.GIFT_TEST_KEY;
-export function testKeyOk(given) {
-  return !!TEST_KEY && String(given || "") === TEST_KEY;
-}
 
 export const MAX_BINS = 10;
 
