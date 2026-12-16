@@ -46,7 +46,10 @@ if (!args.length) {
 const needsPath = ["pull", "push", "dev", "check", "package", "share"].includes(args[0]);
 if (needsPath && !args.includes("--path")) args.push("--path", join(root, "theme"));
 
-const child = spawn("shopify", ["theme", ...args], {
+// On Windows the command runs through a shell, which splits on spaces: quote any argument
+// that has one (theme names like "CB360 PREVIEW - ...").
+const quoted = process.platform === "win32" ? args.map((a) => (/[\s&|<>^()]/.test(a) ? '"' + a.replace(/"/g, '\\"') + '"' : a)) : args;
+const child = spawn("shopify", ["theme", ...quoted], {
   stdio: "inherit",
   shell: process.platform === "win32",
   env: { ...process.env, SHOPIFY_FLAG_STORE: store, SHOPIFY_CLI_THEME_TOKEN: token },
