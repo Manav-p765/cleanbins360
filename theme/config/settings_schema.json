@@ -21,7 +21,7 @@
     "settings": [
       { "type": "paragraph", "content": "A popup that offers a discount code in exchange for joining the email list. The visitor is added to Mailchimp and shown the code." },
       { "type": "checkbox", "id": "popup_enabled", "label": "Show the email popup", "default": false },
-      { "type": "text", "id": "popup_backend", "label": "Backend URL (Vercel)", "info": "Same URL as the signup form, e.g. https://cleanbins360.vercel.app" },
+      { "type": "text", "id": "popup_backend", "label": "Backend URL (Vercel)", "info": "Same URL as the signup form, e.g. https://cleanbins360-backend.vercel.app" },
       { "type": "text", "id": "popup_code", "label": "Discount code to give out", "default": "WELCOME20", "info": "Must match a code you created in the owner dashboard (Promo codes)." },
       { "type": "text", "id": "popup_heading", "label": "Heading", "default": "Get $20 Off Your First Clean" },
       { "type": "textarea", "id": "popup_text", "label": "Text", "default": "Join our email list and we’ll send you a $20 off code for your first trash bin cleaning." },

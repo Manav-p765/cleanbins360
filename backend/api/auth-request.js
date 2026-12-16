@@ -20,7 +20,7 @@ export default async function handler(req, res) {
       if (c && c.metadata && c.metadata.signup_status === "complete") {
         const nonce = crypto.randomBytes(9).toString("hex");
         await stripe("customers/" + c.id, "POST", { metadata: { auth_nonce: nonce } });
-        const base = "https://" + (req.headers.host || "cleanbins360.vercel.app");
+        const base = "https://" + (req.headers.host || "cleanbins360-backend.vercel.app");
         const link = base + "/api/auth-verify?token=" + encodeURIComponent(makeMagicToken(c.id, nonce));
         await sendEmail({ to: email, subject: "Your Clean Bins 360 login link", html: magicLinkEmail({ name: c.name, link }) });
       }

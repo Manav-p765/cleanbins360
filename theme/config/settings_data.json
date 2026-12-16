@@ -14,7 +14,7 @@
     "color_primary": "#133cd1",
     "color_green": "#78d97e",
     "popup_enabled": true,
-    "popup_backend": "https://cleanbins360.vercel.app",
+    "popup_backend": "https://cleanbins360-backend.vercel.app",
     "popup_code": "FIRST20",
     "popup_delay": 3,
     "phone": "818-925-BINS",

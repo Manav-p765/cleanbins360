@@ -11,7 +11,7 @@
   "sections": {
     "access": {
       "type": "account-access",
-      "settings": { "backend_url": "https://cleanbins360.vercel.app" }
+      "settings": { "backend_url": "https://cleanbins360-backend.vercel.app" }
     }
   },
   "order": ["access"]

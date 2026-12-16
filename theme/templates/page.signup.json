@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "hero": {
@@ -12,9 +21,9 @@
     "signup": {
       "type": "signup-flow",
       "settings": {
-        "stripe_pk": "",
-        "backend_url": "https://cleanbins360.vercel.app",
-        "google_maps_key": ""
+        "stripe_pk": "pk_live_51T86AZRszwVPIH6okwghf3eTkn0Dmom7VG3WDcRFmfMRqBFokG3G0JkVnlw62A221oJnQaDnQ0zJH4hpXJyVxVIJ00XwAw0yej",
+        "backend_url": "https://cleanbins360-backend.vercel.app",
+        "google_maps_key": "AIzaSyBOvD8nH7x0qt5Yvh2ldlHB3n_I6Y8VWQ8"
       }
     }
   },

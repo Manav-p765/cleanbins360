@@ -416,7 +416,7 @@ async function alertOwnerAboutEstimate(kind, est, extra) {
   }
   return { sent: out.length };
 }
-const SITE_ADMIN_URL = (process.env.BACKEND_ORIGIN || "https://cleanbins360.vercel.app").replace(/\/+$/, "") + "/api/admin?estimates=1";
+const SITE_ADMIN_URL = (process.env.BACKEND_ORIGIN || "https://cleanbins360-backend.vercel.app").replace(/\/+$/, "") + "/api/admin?estimates=1";
 
 export async function approveEstimate(invoiceId, chosenId) {
   const est = await readEstimate(invoiceId);

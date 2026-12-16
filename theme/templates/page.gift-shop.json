@@ -21,7 +21,7 @@
     "gifts": {
       "type": "gift-shop",
       "settings": {
-        "backend_url": "https://cleanbins360.vercel.app",
+        "backend_url": "https://cleanbins360-backend.vercel.app",
         "heading": "Choose a gift package",
         "subheading": "Two bins are included in every package. Add as many more as you like."
       }

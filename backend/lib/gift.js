@@ -386,7 +386,7 @@ export async function chargeGiftOnFile({ items, customer, paymentMethod, buyerNa
 // certificate by the time this runs, and a mail problem concerns only us. Gifts she buys
 // herself through the dashboard deliberately do NOT alert: she is the one pressing the button.
 const OWNER_ALERTS = (process.env.OWNER_ALERT_EMAIL || "").split(",").map((x) => x.trim()).filter(Boolean);
-const GIFT_ADMIN_URL = (process.env.BACKEND_ORIGIN || "https://cleanbins360.vercel.app").replace(/\/+$/, "") + "/api/admin?gifts=1";
+const GIFT_ADMIN_URL = (process.env.BACKEND_ORIGIN || "https://cleanbins360-backend.vercel.app").replace(/\/+$/, "") + "/api/admin?gifts=1";
 
 export async function alertOwnerGiftSold(pi, emailed) {
   if (!OWNER_ALERTS.length) return { skipped: "no owner address configured" };

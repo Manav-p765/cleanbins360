@@ -355,7 +355,7 @@ export default async function handler(req, res) {
       }
     } catch (e) { /* don't fail the signup if Shopify linking has an issue */ }
 
-    const base = "https://" + (req.headers.host || "cleanbins360.vercel.app");
+    const base = "https://" + (req.headers.host || "cleanbins360-backend.vercel.app");
     const manageUrl = siteUrl("/pages/account"); // log in, then manage (no direct id-based access)
     const emailExtras = { referralCode: myReferralCode };
 

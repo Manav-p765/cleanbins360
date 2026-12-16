@@ -10,7 +10,7 @@ export default async function handler(req, res) {
   const login = siteUrl("/pages/account");
   if (!sess) { res.statusCode = 302; res.setHeader("Location", login); return res.end(); }
 
-  const dash = "https://" + (req.headers.host || "cleanbins360.vercel.app") + "/api/dashboard";
+  const dash = "https://" + (req.headers.host || "cleanbins360-backend.vercel.app") + "/api/dashboard";
   try {
     // Use OUR dedicated portal configuration (never the account default) so we don't
     // change the billing-portal experience for the client's pre-existing customers.
