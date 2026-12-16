@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="{{ settings.color_primary | default: '#133cd1' }}">
+  <link rel="canonical" href="{{ canonical_url }}">
+
+  {%- if settings.favicon != blank -%}
+    <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32 }}">
+  {%- endif -%}
+
+  <title>
+    {{ page_title }}
+    {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
+    {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
+    {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+  </title>
+
+  {%- if page_description -%}
+    <meta name="description" content="{{ page_description | escape }}">
+  {%- endif -%}
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+  {{ content_for_header }}
+  {{ 'theme.css' | asset_url | stylesheet_tag }}
+
+  <!-- Google tag (gtag.js) - Google Ads -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17747578865"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'AW-17747578865');
+  </script>
+
+  <!-- Google Ads conversion: Quote form submit - Contact page -->
+  <script>
+    if (window.location.search.indexOf('contact_posted=true') !== -1) {
+      gtag('event', 'conversion', {
+        'send_to': 'AW-17747578865/ygFcCOuzjZwdEPGf2o5C',
+        'value': 1.0,
+        'currency': 'USD'
+      });
+    }
+  </script>
+  {%- comment -%}
+    Tells Google which places this business serves. Without it the service area is only
+    stated in prose, which search engines read far less reliably.
+  {%- endcomment -%}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "HomeAndConstructionBusiness",
+    "name": {{ shop.name | json }},
+    "url": {{ shop.url | json }},
+    "image": {% if settings.logo != blank %}{{ settings.logo | image_url: width: 600 | prepend: 'https:' | json }}{% else %}{{ 'logo.png' | asset_url | prepend: 'https:' | json }}{% endif %},
+    "telephone": "+1-818-925-2467",
+    "priceRange": "$$",
+    "address": {
+      "@type": "PostalAddress",
+      "addressRegion": "CA",
+      "addressCountry": "US"
+    },
+    "areaServed": [
+      { "@type": "City", "name": "Westlake Village", "address": { "@type": "PostalAddress", "addressRegion": "CA", "postalCode": "91361" } },
+      { "@type": "City", "name": "Agoura Hills", "address": { "@type": "PostalAddress", "addressRegion": "CA", "postalCode": "91301" } },
+      { "@type": "City", "name": "Oak Park", "address": { "@type": "PostalAddress", "addressRegion": "CA", "postalCode": "91377" } },
+      { "@type": "City", "name": "Thousand Oaks", "address": { "@type": "PostalAddress", "addressRegion": "CA", "postalCode": "91360" } },
+      { "@type": "City", "name": "Newbury Park", "address": { "@type": "PostalAddress", "addressRegion": "CA", "postalCode": "91320" } },
+      { "@type": "City", "name": "Calabasas", "address": { "@type": "PostalAddress", "addressRegion": "CA", "postalCode": "91302" } },
+      { "@type": "City", "name": "Hidden Hills", "address": { "@type": "PostalAddress", "addressRegion": "CA", "postalCode": "91302" } },
+      { "@type": "City", "name": "Moorpark", "address": { "@type": "PostalAddress", "addressRegion": "CA", "postalCode": "93021" } },
+      { "@type": "Place", "name": "Santa Rosa Valley", "address": { "@type": "PostalAddress", "addressRegion": "CA", "postalCode": "93012" } },
+      { "@type": "City", "name": "Simi Valley", "address": { "@type": "PostalAddress", "addressRegion": "CA", "postalCode": "93065" } }
+    ]
+  }
+  </script>
+</head>
+
+<body class="template-{{ request.page_type | handle }}">
+  {% section 'announcement-bar' %}
+  {% section 'header' %}
+
+  <main id="main-content" role="main">
+    {{ content_for_layout }}
+  </main>
+
+  {% section 'footer' %}
+
+  {% render 'cookie-banner' %}
+  {% render 'email-popup' %}
+
+  <script src="{{ 'lenis.min.js' | asset_url }}" defer></script>
+  <script src="{{ 'theme.js' | asset_url }}" defer></script>
+  {% render 'cb360-ads-conversions' %}
+</body>
+</html>

@@ -1,0 +1,48 @@
+<section class="section {% if section.settings.tint %}section--tint{% endif %}">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:var(--head-gap)">
+      {%- if section.settings.eyebrow != blank -%}<span class="eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+      <h2>{{ section.settings.heading }}</h2>
+      {%- if section.settings.text != blank -%}<p style="max-width:640px;margin:0 auto">{{ section.settings.text }}</p>{%- endif -%}
+    </div>
+    <div class="grid grid--{{ section.blocks.size | at_most: 2 }} {% if section.blocks.size == 1 %}list-cols--single{% endif %}" style="align-items:start">
+      {%- for block in section.blocks -%}
+        <div class="card list-col {% if block.settings.style == 'no' %}list-col--no{% else %}list-col--yes{% endif %}" {{ block.shopify_attributes }}>
+          <h3>{{ block.settings.heading }}</h3>
+          <ul class="list-col__items">
+            {%- assign items = block.settings.items | newline_to_br | split: '<br />' -%}
+            {%- for item in items -%}
+              {%- assign clean = item | strip -%}
+              {%- if clean != blank -%}<li>{{ clean }}</li>{%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "List columns",
+  "settings": [
+    { "type": "checkbox", "id": "tint", "label": "Tinted background", "default": false },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What We Take" },
+    { "type": "textarea", "id": "text", "label": "Subtext" }
+  ],
+  "blocks": [
+    {
+      "type": "column",
+      "name": "Column",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Column heading", "default": "Items" },
+        { "type": "select", "id": "style", "label": "Style", "options": [ { "value": "yes", "label": "Check (included/allowed)" }, { "value": "no", "label": "Cross (excluded/prohibited)" } ], "default": "yes" },
+        { "type": "textarea", "id": "items", "label": "Items (one per line)", "default": "Item one\nItem two\nItem three" }
+      ]
+    }
+  ],
+  "max_blocks": 2,
+  "presets": [{ "name": "List columns", "blocks": [ { "type": "column" } ] }]
+}
+{% endschema %}

@@ -1,0 +1,179 @@
+{
+  "sections": {
+    "hero": {
+      "type": "page-hero",
+      "settings": {
+        "tint": true,
+        "asset_image": "dumpster-rentals.jpg",
+        "eyebrow": "Dumpster Rental",
+        "heading": "Dumpsters Delivered to Your Driveway",
+        "text": "Helping with home renovations, garage cleanouts, and landscaping projects. Affordable, driveway-friendly options with flexible rental periods and prompt delivery.",
+        "cta_label": "Request a Free Quote",
+        "cta_url": "/pages/contact-us"
+      }
+    },
+    "items": {
+      "type": "list-columns",
+      "settings": {
+        "tint": false,
+        "heading": "What You Can Throw In",
+        "text": ""
+      },
+      "blocks": {
+        "allowed": {
+          "type": "column",
+          "settings": {
+            "heading": "Allowed Items",
+            "style": "yes",
+            "items": "Household junk & furniture\nYard waste & landscaping debris\nConstruction & remodeling materials\nRoofing shingles\nSmall appliances (no refrigerants)"
+          }
+        },
+        "prohibited": {
+          "type": "column",
+          "settings": {
+            "heading": "Prohibited Items",
+            "style": "no",
+            "items": "Hazardous waste\nPaint\nChemicals\nTires\nBatteries\nElectronics\nAsbestos materials"
+          }
+        }
+      },
+      "block_order": [
+        "allowed",
+        "prohibited"
+      ]
+    },
+    "process": {
+      "type": "how-it-works",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Our Rental Process"
+      },
+      "blocks": {
+        "h2": {
+          "type": "step",
+          "settings": {
+            "title": "We Deliver to Your Driveway",
+            "text": "Our team drops off the dumpster at your location."
+          }
+        },
+        "h3": {
+          "type": "step",
+          "settings": {
+            "title": "You Fill It Up",
+            "text": "Load it at your own pace. Need extra time? Extensions available upon request."
+          }
+        },
+        "h4": {
+          "type": "step",
+          "settings": {
+            "title": "We Pick It Up & Haul It Away",
+            "text": "Once you're done, we'll come remove the dumpster and responsibly dispose of the contents."
+          }
+        }
+      },
+      "block_order": [
+        "h2",
+        "h3",
+        "h4"
+      ]
+    },
+    "why_choose": {
+      "type": "benefits",
+      "settings": {
+        "tint": true,
+        "heading": "Why Choose Us",
+        "columns": "4"
+      },
+      "blocks": {
+        "c1": {
+          "type": "benefit",
+          "settings": {
+            "icon": "home",
+            "title": "Compact Residential Designs",
+            "text": "Fits in your driveway."
+          }
+        },
+        "c2": {
+          "type": "benefit",
+          "settings": {
+            "icon": "clock",
+            "title": "Flexible Scheduling",
+            "text": "Rent for as long as you need."
+          }
+        },
+        "c3": {
+          "type": "benefit",
+          "settings": {
+            "icon": "tag",
+            "title": "Transparent Pricing",
+            "text": "No surprise fees."
+          }
+        },
+        "c4": {
+          "type": "benefit",
+          "settings": {
+            "icon": "home",
+            "title": "Locally Owned",
+            "text": "Serving Westlake Village, Agoura Hills, Oak Park, Thousand Oaks & Newbury Park."
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ]
+    },
+    "gallery": {
+      "type": "gallery",
+      "settings": {
+        "tint": true,
+        "eyebrow": "Our dumpsters",
+        "heading": "Driveway-Friendly Sizes"
+      },
+      "blocks": {
+        "g1": {
+          "type": "photo",
+          "settings": {
+            "asset_image": "service-dumpster.png"
+          }
+        },
+        "g2": {
+          "type": "photo",
+          "settings": {
+            "asset_image": "dumpster-3.jpg"
+          }
+        },
+        "g3": {
+          "type": "photo",
+          "settings": {
+            "asset_image": "dumpster-4.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "g1",
+        "g2",
+        "g3"
+      ]
+    },
+    "cta": {
+      "type": "cta-band",
+      "settings": {
+        "heading": "Request a Free Quote",
+        "text": "Call 818-925-BINS (818-925-2467) or send us a message.",
+        "cta_label": "Request a Free Quote",
+        "cta_url": "/pages/contact-us"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "items",
+    "gallery",
+    "process",
+    "why_choose",
+    "cta"
+  ]
+}

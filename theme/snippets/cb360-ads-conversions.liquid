@@ -1,0 +1,60 @@
+<script>
+(function () {
+  var AW = 'AW-17747578865';
+  window.dataLayer = window.dataLayer || [];
+  function g() {
+    if (typeof window.gtag === 'function') { window.gtag.apply(window, arguments); }
+    else { window.dataLayer.push(arguments); }
+  }
+
+  // 3. Website call conversions (number swap for visitors from ads)
+  g('config', AW + '/HgTKCNbI_cobEPGf2o5C', { 'phone_conversion_number': '(818) 925-2467' });
+
+  // 2. Phone number clicks
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="tel:"]') : null;
+    if (a) {
+      g('event', 'conversion', { 'send_to': AW + '/bPTSCKrFj6QdEPGf2o5C', 'value': 1.0, 'currency': 'USD' });
+    }
+  }, true);
+
+  // 1. Sign-up completed
+  var root = document.querySelector('[data-signup]');
+  if (!root) return;
+  var form = document.getElementById('signup-form');
+  var snap = {};
+  function snapshot() {
+    if (!form || !form.elements.email) return;
+    var fd = new FormData(form);
+    snap.email = (fd.get('email') || '').trim();
+    snap.phone = (fd.get('phone') || '').trim();
+    snap.plan = fd.get('plan') || '';
+    var total = root.querySelector('.summary-row--total');
+    var m = total && total.textContent.replace(/,/g, '').match(/\$\s*([\d.]+)/);
+    snap.value = m ? parseFloat(m[1]) : 0;
+  }
+  if (form) {
+    ['input', 'change', 'submit'].forEach(function (t) { form.addEventListener(t, snapshot, true); });
+    document.addEventListener('click', snapshot, true);
+  }
+  var sent = false;
+  function check() {
+    if (sent || !root.querySelector('.signup__done')) return;
+    sent = true;
+    obs.disconnect();
+    if (snap.email) {
+      g('set', 'user_data', snap.phone
+        ? { 'email': snap.email, 'phone_number': snap.phone }
+        : { 'email': snap.email });
+    }
+    g('event', 'conversion', {
+      'send_to': AW + '/XeqGCKfFj6QdEPGf2o5C',
+      'value': snap.value > 0 ? snap.value : 1.0,
+      'currency': 'USD'
+    });
+    g('event', 'sign_up', { 'method': snap.plan || 'unknown', 'value': snap.value || 0, 'currency': 'USD' });
+  }
+  var obs = new MutationObserver(check);
+  obs.observe(root, { childList: true, subtree: true });
+})();
+</script>

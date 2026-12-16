@@ -1,0 +1,16 @@
+<section class="section">
+  <div class="container auth-card">
+    <h1 class="text-center">Create your account</h1>
+    {%- form 'create_customer', novalidate: 'novalidate' -%}
+      {%- if form.errors -%}<p class="form-error">{{ form.errors | default_errors }}</p>{%- endif -%}
+      <div class="signup__grid">
+        <div class="field"><label>First name</label><input type="text" name="customer[first_name]" required></div>
+        <div class="field"><label>Last name</label><input type="text" name="customer[last_name]" required></div>
+      </div>
+      <div class="field"><label>Email</label><input type="email" name="customer[email]" autocomplete="email" required></div>
+      <div class="field"><label>Password</label><input type="password" name="customer[password]" autocomplete="new-password" required></div>
+      <button type="submit" class="btn btn--primary" style="width:100%;justify-content:center">Create account</button>
+    {%- endform -%}
+    <p class="text-center auth-alt">Already have an account? <a href="{{ routes.account_login_url }}">Log in</a></p>
+  </div>
+</section>

@@ -1,0 +1,56 @@
+<section class="section">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:var(--head-gap)">
+      {%- if section.settings.eyebrow != blank -%}<span class="eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+      <h2>{{ section.settings.heading }}</h2>
+    </div>
+    <div class="grid grid--3">
+      {%- for block in section.blocks -%}
+        <div class="card" style="padding:0" {{ block.shopify_attributes }}>
+          {%- if block.settings.image != blank -%}
+            <img src="{{ block.settings.image | image_url: width: 720 }}" alt="{{ block.settings.title | escape }}" width="360" height="220" style="height:220px;object-fit:cover">
+          {%- elsif block.settings.asset_image != blank -%}
+            <img src="{{ block.settings.asset_image | asset_url }}" alt="{{ block.settings.title | escape }}" width="360" height="220" style="height:220px;object-fit:cover;width:100%">
+          {%- endif -%}
+          <div style="padding:22px">
+            <div style="display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--color-blue);color:#fff;align-items:center;justify-content:center;font-weight:600;margin-bottom:10px">{{ forloop.index }}</div>
+            <h3 style="font-size:1.2rem">{{ block.settings.title }}</h3>
+            <p style="margin:0">{{ block.settings.text }}</p>
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "How it works",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Simple & easy" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "How It Works" }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "asset_image", "label": "Theme asset image filename (fallback)" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Leave Bins at the Curb" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "After your trash is collected, leave your bins out — we handle the rest." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "How it works",
+      "blocks": [
+        { "type": "step", "settings": { "title": "Leave Bins at the Curb", "text": "After trash collection, leave your bins out — we come the next day." } },
+        { "type": "step", "settings": { "title": "Deep Clean & Sanitize", "text": "Our truck-mounted system blasts bins with 200°F pressurized water." } },
+        { "type": "step", "settings": { "title": "Deodorize & Inspect", "text": "We deodorize, inspect, and return your bins fresh and clean." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

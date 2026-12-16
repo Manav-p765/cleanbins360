@@ -1,0 +1,445 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "blocks": {
+        "slide1": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "Trash Bin Cleaning",
+            "heading": "360° Service, Zero Hassle",
+            "text": "Eco-friendly curbside bin cleaning with high-pressure, 200°F water — no harsh chemicals.",
+            "asset_video": "hero-loop.mp4",
+            "asset_poster": "hero-poster.jpg",
+            "cta_label": "Sign Up",
+            "cta_url": "/pages/signup"
+          }
+        }
+      },
+      "block_order": [
+        "slide1"
+      ]
+    },
+    "value_prop": {
+      "type": "value-prop",
+      "settings": {
+        "tint": true,
+        "eyebrow": "",
+        "heading": "Residential Trash Bin Cleaning",
+        "text": "Your cans stink — but they don't have to! Never touch another dirty trash can again with our curbside bin cleaning service that will leave your bins smelling fresh and looking brand new. We use high pressure, 200°F water to eliminate bacteria, odors, and grime in minutes, all without lifting a finger. Proudly serving the Conejo Valley."
+      }
+    },
+    "services": {
+      "type": "services",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Our Services"
+      },
+      "blocks": {
+        "s1": {
+          "type": "service",
+          "settings": {
+            "asset_image": "trash-bin-cleaning.jpg",
+            "title": "Residential Trash Bin Cleaning",
+            "tagline": "Curbside, sanitized, deodorized",
+            "url": "/pages/residential-trash-bin-cleaning"
+          }
+        },
+        "s2": {
+          "type": "service",
+          "settings": {
+            "asset_image": "service-pressure.jpg",
+            "title": "Pressure Washing",
+            "tagline": "Sidewalks, walkways, driveways, hardscapes",
+            "url": "/pages/pressure-washing"
+          }
+        },
+        "s3": {
+          "type": "service",
+          "settings": {
+            "asset_image": "junk-removal.jpeg",
+            "title": "Junk Removal",
+            "tagline": "Fast, affordable, hassle-free cleanouts",
+            "url": "/pages/junk-removal"
+          }
+        },
+        "s4": {
+          "type": "service",
+          "settings": {
+            "asset_image": "dumpster-rentals.jpg",
+            "title": "Dumpster Rental",
+            "tagline": "Dumpsters delivered to your driveway",
+            "url": "/pages/dumpster-rentals"
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s4",
+        "s3"
+      ]
+    },
+    "how_it_works": {
+      "type": "how-it-works",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Our Trash Bin Cleaning Process"
+      },
+      "blocks": {
+        "h1": {
+          "type": "step",
+          "settings": {
+            "asset_image": "leave-your-clean-bins.jpg",
+            "title": "You Leave Your Bins at the Curb",
+            "text": "Leave your bins out after collection — we provide service the very next day."
+          }
+        },
+        "h2": {
+          "type": "step",
+          "settings": {
+            "asset_image": "deep-clean.jpg",
+            "title": "We Deep Clean & Sanitize",
+            "text": "Our truck-mounted pressurized hot water system removes grime, grease, and bacteria."
+          }
+        },
+        "h3": {
+          "type": "step",
+          "settings": {
+            "asset_image": "we-detorize-inspect.png",
+            "title": "We Deodorize & Inspect",
+            "text": "We deodorize, inspect, and return your bins to the curb."
+          }
+        }
+      },
+      "block_order": [
+        "h1",
+        "h2",
+        "h3"
+      ]
+    },
+    "pricing": {
+      "type": "pricing-cards",
+      "settings": {
+        "tint": true,
+        "eyebrow": "Plans & pricing",
+        "heading": "Trash doesn't have to be dirty!",
+        "text": "Your first service is charged at sign-up. Future services are billed at the start of each service period.",
+        "included_bins": 2
+      },
+      "blocks": {
+        "p1": {
+          "type": "plan",
+          "settings": {
+            "featured": false,
+            "times": "12x",
+            "times_label": "PER YEAR",
+            "title": "Monthly Service",
+            "plan": "monthly",
+            "payments": "12 Service Minimum",
+            "cta_label": "Sign Up",
+            "cta_url": "/pages/signup",
+            "frequency": "Maximum freshness, all year long."
+          }
+        },
+        "p2": {
+          "type": "plan",
+          "settings": {
+            "featured": false,
+            "times": "6x",
+            "times_label": "PER YEAR",
+            "title": "Every 2 Months Service",
+            "plan": "bimonthly",
+            "payments": "6 Service Minimum",
+            "cta_label": "Sign Up",
+            "cta_url": "/pages/signup",
+            "frequency": "A convenient in-between option."
+          }
+        },
+        "p3": {
+          "type": "plan",
+          "settings": {
+            "featured": true,
+            "badge": "Most Popular",
+            "times": "4x",
+            "times_label": "PER YEAR",
+            "title": "Quarterly Service",
+            "plan": "quarterly",
+            "payments": "4 Service Minimum",
+            "cta_label": "Sign Up",
+            "cta_url": "/pages/signup",
+            "frequency": "Keep your bins consistently clean."
+          }
+        },
+        "p4": {
+          "type": "plan",
+          "settings": {
+            "featured": false,
+            "times": "2x",
+            "times_label": "PER YEAR",
+            "title": "Twice A Year Service",
+            "plan": "biannual",
+            "payments": "2 Service Minimum",
+            "cta_label": "Sign Up",
+            "cta_url": "/pages/signup",
+            "frequency": "Keep it clean, less often."
+          }
+        },
+        "p5": {
+          "type": "plan",
+          "settings": {
+            "featured": false,
+            "times": "1x",
+            "times_label": "ONE TIME",
+            "title": "On Demand Service",
+            "plan": "ondemand",
+            "payments": "No commitment",
+            "cta_label": "Sign Up",
+            "cta_url": "/pages/signup",
+            "frequency": "When you need it, we're here."
+          }
+        },
+        "p6": {
+          "type": "services",
+          "settings": {
+            "title": "More Ways We Can Help",
+            "cta_label": "Inquire Now",
+            "cta_url": "/pages/contact-us",
+            "svc1_label": "Pressure Washing",
+            "svc1_url": "/pages/pressure-washing",
+            "svc1_image": "icon-pressure-washing.jpg",
+            "svc2_label": "Dumpster Rental",
+            "svc2_url": "/pages/dumpster-rentals",
+            "svc2_image": "icon-dumpster-rental.jpg",
+            "svc3_label": "Junk Removal",
+            "svc3_url": "/pages/junk-removal",
+            "svc3_image": "icon-junk-removal.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ]
+    },
+    "why_clean": {
+      "type": "benefits",
+      "settings": {
+        "tint": false,
+        "heading": "Why Clean Your Trash Bins?",
+        "columns": "3"
+      },
+      "blocks": {
+        "b1": {
+          "type": "benefit",
+          "settings": {
+            "icon": "droplet",
+            "title": "Eliminate Odors",
+            "text": "From food waste, diapers, and pet waste."
+          }
+        },
+        "b2": {
+          "type": "benefit",
+          "settings": {
+            "icon": "shield",
+            "title": "Kill Germs & Bacteria",
+            "text": "Up to 99.9% of harmful bacteria like E. coli, Salmonella, and Listeria."
+          }
+        },
+        "b3": {
+          "type": "benefit",
+          "settings": {
+            "icon": "bug",
+            "title": "Keep Pests Away",
+            "text": "Flies, maggots, rodents, and raccoons."
+          }
+        },
+        "b4": {
+          "type": "benefit",
+          "settings": {
+            "icon": "leaf",
+            "title": "Eco-Friendly Process",
+            "text": "High-pressure, 200°F water with zero harsh chemicals."
+          }
+        },
+        "b5": {
+          "type": "benefit",
+          "settings": {
+            "icon": "truck",
+            "title": "Curbside Convenience",
+            "text": "Cleaning the day after your trash pickup."
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5"
+      ]
+    },
+    "eco": {
+      "type": "image-with-text",
+      "settings": {
+        "tint": true,
+        "flip": false,
+        "asset_image": "before-after.jpg",
+        "eyebrow": "Eco-friendly",
+        "heading": "Sanitized, Deodorized, Looking Like New",
+        "text": "Eco-friendly, curbside cleaning that leaves your bins sanitized, deodorized, and looking like new — using high-pressure, 200°F water with zero harsh chemicals.",
+        "cta_label": "Learn More",
+        "cta_url": "/pages/residential-trash-bin-cleaning"
+      }
+    },
+    "why_choose": {
+      "type": "benefits",
+      "settings": {
+        "tint": false,
+        "heading": "Why Choose Clean Bins 360",
+        "columns": "4"
+      },
+      "blocks": {
+        "c1": {
+          "type": "benefit",
+          "settings": {
+            "icon": "home",
+            "title": "Locally Owned",
+            "text": "Owned & operated right here — serving Westlake Village, Agoura Hills, Oak Park, Thousand Oaks & Newbury Park."
+          }
+        },
+        "c2": {
+          "type": "benefit",
+          "settings": {
+            "icon": "leaf",
+            "title": "No Harsh Chemicals",
+            "text": "200°F water with a gentle degreaser & deodorizer."
+          }
+        },
+        "c3": {
+          "type": "benefit",
+          "settings": {
+            "icon": "clock",
+            "title": "Contactless Service",
+            "text": "No need to be home."
+          }
+        },
+        "c4": {
+          "type": "benefit",
+          "settings": {
+            "icon": "check",
+            "title": "100% Satisfaction",
+            "text": "Guaranteed."
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ]
+    },
+    "service_area": {
+      "type": "image-with-text",
+      "settings": {
+        "tint": false,
+        "flip": true,
+        "asset_image": "area-aerial.jpg",
+        "eyebrow": "Where we work",
+        "heading": "Proudly Serving our Neighborhood",
+        "text": "Proudly serving the Conejo Valley."
+      }
+    },
+    "cta": {
+      "type": "cta-band",
+      "settings": {
+        "heading": "Ready for a Cleaner Home?",
+        "text": "Start with an on demand cleaning or set up a recurring service that fits your schedule.",
+        "cta_label": "Sign Up",
+        "cta_url": "/pages/signup"
+      }
+    },
+    "reviews": {
+      "type": "google-reviews",
+      "blocks": {
+        "r1": {
+          "type": "review",
+          "settings": {
+            "date": "September 10, 2026",
+            "quote": "Excellent service and bins are always carefully handled!!",
+            "name": "Syd Dee"
+          }
+        },
+        "r2": {
+          "type": "review",
+          "settings": {
+            "date": "September 10, 2026",
+            "quote": "Low lift luxury. Just when you don't think you can stand the state of your bins a minute longer, along comes the text reminding you to leave your bins out.",
+            "name": "Allyson"
+          }
+        },
+        "r3": {
+          "type": "review",
+          "settings": {
+            "date": "September 7, 2026",
+            "quote": "I LOVE my Wash Bins service!!! They are always on time, the day after trash day.",
+            "name": "Patti Nishimura"
+          }
+        },
+        "r4": {
+          "type": "review",
+          "settings": {
+            "date": "September 5, 2026",
+            "quote": "Appreciate the advance notice.",
+            "name": "Bonnie Hofmann"
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ],
+      "settings": {
+        "tint": true,
+        "eyebrow": "Reviews",
+        "heading": "What Our Customers Say",
+        "rating": "5.0",
+        "review_count": "161"
+      }
+    },
+    "gift_banner": {
+      "type": "gift-banner",
+      "settings": {
+        "eyebrow": "Holiday Gift Shop",
+        "heading": "Give the gift of clean.",
+        "text": "Prepaid bin cleaning packages, driveway washing and dumpster rental. They get a certificate to use whenever suits them.",
+        "cta_label": "Shop gift packages",
+        "cta_url": "/pages/gift-shop",
+        "price_note": "From $99",
+        "note": "Certificates never expire. Redeemed by a quick phone call.",
+        "show_card": true
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "gift_banner",
+    "value_prop",
+    "pricing",
+    "services",
+    "how_it_works",
+    "reviews",
+    "why_clean",
+    "eco",
+    "why_choose",
+    "service_area",
+    "cta"
+  ]
+}

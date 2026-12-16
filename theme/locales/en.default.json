@@ -1,0 +1,15 @@
+{
+  "general": {
+    "accessibility": {
+      "skip_to_content": "Skip to content"
+    },
+    "social": {
+      "follow_us": "Follow us"
+    }
+  },
+  "sections": {
+    "header": {
+      "menu": "Menu"
+    }
+  }
+}

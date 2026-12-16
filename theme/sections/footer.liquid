@@ -1,0 +1,113 @@
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-cols">
+      <div>
+        {%- if settings.logo != blank -%}
+          <img src="{{ settings.logo | image_url: width: 200 }}" alt="{{ shop.name }}" width="110" height="40">
+        {%- else -%}
+          <img src="{{ 'logo.png' | asset_url }}" alt="{{ shop.name }}" width="110" height="40">
+        {%- endif -%}
+        <p style="margin-top:14px;max-width:280px">{{ section.settings.tagline }}</p>
+        {%- if settings.phone != blank -%}
+          <p style="margin-bottom:4px"><a class="header-phone" href="{{ settings.phone_link }}">{{ settings.phone }}</a></p>
+        {%- endif -%}
+        {%- if settings.email != blank -%}
+          <p><a href="mailto:{{ settings.email }}">{{ settings.email }}</a></p>
+        {%- endif -%}
+      </div>
+
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'column' -%}
+          <div {{ block.shopify_attributes }}>
+            <h4>{{ block.settings.heading }}</h4>
+            <ul>
+              {%- if block.settings.menu != blank and block.settings.menu.links.size > 0 -%}
+                {%- for link in block.settings.menu.links -%}
+                  <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+                {%- endfor -%}
+              {%- else -%}
+                {%- assign lines = block.settings.links | newline_to_br | split: '<br />' -%}
+                {%- for line in lines -%}
+                  {%- assign parts = line | split: '|' -%}
+                  {%- if parts.size >= 2 -%}
+                    <li><a href="{{ parts[1] | strip }}">{{ parts[0] | strip }}</a></li>
+                  {%- endif -%}
+                {%- endfor -%}
+              {%- endif -%}
+            </ul>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    {%- if section.settings.service_areas != blank -%}
+      <div class="footer-areas">
+        <h4>{{ section.settings.areas_heading }}</h4>
+        <p>{{ section.settings.service_areas }}</p>
+      </div>
+    {%- endif -%}
+
+    <div class="footer-bottom">
+      <span>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. All rights reserved.</span>
+      <span class="footer-social">
+        {%- if settings.social_facebook != blank -%}<a href="{{ settings.social_facebook }}">Facebook</a> &nbsp;{%- endif -%}
+        {%- if settings.social_instagram != blank -%}<a href="{{ settings.social_instagram }}">Instagram</a> &nbsp;{%- endif -%}
+        {%- if settings.social_linkedin != blank -%}<a href="{{ settings.social_linkedin }}">LinkedIn</a>{%- endif -%}
+      </span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer-areas{border-top:1px solid rgba(255,255,255,.14);margin-top:28px;padding-top:20px}
+  .footer-areas h4{margin:0 0 6px}
+  .footer-areas p{margin:0;max-width:760px;opacity:.85}
+</style>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    { "type": "text", "id": "areas_heading", "label": "Service areas heading", "default": "Service Areas" },
+    { "type": "textarea", "id": "service_areas", "label": "Service areas", "default": "Proudly serving Westlake Village, Agoura Hills, Oak Park, Thousand Oaks, Newbury Park, Calabasas, Hidden Hills, Moorpark, Santa Rosa Valley and west Simi Valley, and the surrounding communities. Not sure if we reach you? Call 818-925-BINS." },
+    { "type": "textarea", "id": "tagline", "label": "Tagline", "default": "Eco-friendly trash bin cleaning & curb-appeal services for the Conejo Valley." }
+  ],
+  "blocks": [
+    {
+      "type": "column",
+      "name": "Link column",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Services" },
+        { "type": "link_list", "id": "menu", "label": "Menu (optional — overrides text links)" },
+        { "type": "textarea", "id": "links", "label": "Text links (one per line: Label | /url)", "default": "Residential Trash Bin Cleaning | /pages/residential-trash-bin-cleaning\nPressure Washing | /pages/pressure-washing" }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "default": {
+    "blocks": [
+      {
+        "type": "column",
+        "settings": {
+          "heading": "Services",
+          "links": "Residential Trash Bin Cleaning | /pages/residential-trash-bin-cleaning\nPressure Washing | /pages/pressure-washing\nDumpster Rental | /pages/dumpster-rentals\nJunk Removal | /pages/junk-removal"
+        }
+      },
+      {
+        "type": "column",
+        "settings": {
+          "heading": "Company",
+          "links": "About Us | /pages/about-us\nFAQ | /pages/faq\nContact Us | /pages/contact-us\nSign Up | /pages/signup"
+        }
+      },
+      {
+        "type": "column",
+        "settings": {
+          "heading": "Help",
+          "links": "Privacy Policy | /pages/privacy-policy\nTerms & Conditions | /pages/terms\nRefund Policy | /pages/refund-policy"
+        }
+      }
+    ]
+  }
+}
+{% endschema %}

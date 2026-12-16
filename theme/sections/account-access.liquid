@@ -1,0 +1,36 @@
+<section class="section">
+  <div class="container auth-card">
+    <h1 class="text-center">Log in</h1>
+    <p id="account-error" class="form-error" style="display:none">Invalid email or password. Try again, or use a login link below.</p>
+
+    <!-- Password login: top-level POST so the session cookie is set first-party on the backend -->
+    <form method="POST" action="{{ section.settings.backend_url }}/api/auth-login">
+      <div class="field"><label>Email</label><input type="email" name="email" autocomplete="email" required></div>
+      <div class="field"><label>Password</label><input type="password" name="password" autocomplete="current-password" required></div>
+      <button type="submit" class="btn btn--primary" style="width:100%;justify-content:center">Log in</button>
+    </form>
+
+    <div class="auth-divider"><span>or</span></div>
+
+    <!-- Magic link (passwordless / forgot password) -->
+    <form id="account-login-form" data-backend="{{ section.settings.backend_url }}">
+      <div class="field"><label>Email me a login link instead</label><input type="email" name="email" autocomplete="email" required></div>
+      <button type="submit" class="btn btn--secondary" style="width:100%;justify-content:center">Email me a login link</button>
+    </form>
+    <p id="account-login-msg" class="text-center" style="margin-top:12px"></p>
+
+    <p class="text-center auth-alt">Not a customer yet? <a href="/pages/signup">Sign up</a></p>
+  </div>
+</section>
+
+<script src="{{ 'account.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Account access",
+  "settings": [
+    { "type": "text", "id": "backend_url", "label": "Backend base URL (Vercel)", "default": "https://cleanbins360.vercel.app" }
+  ],
+  "presets": [{ "name": "Account access" }]
+}
+{% endschema %}

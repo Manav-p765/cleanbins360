@@ -1,0 +1,77 @@
+<section class="section">
+  <div class="container">
+    {%- if section.settings.heading != blank -%}
+      <div class="text-center" style="margin-bottom:var(--head-gap)"><h2>{{ section.settings.heading }}</h2></div>
+    {%- endif -%}
+    <ul class="contact-info__list text-center">
+      {%- if settings.phone != blank -%}<li><strong>Phone:</strong> <a href="{{ settings.phone_link }}">{{ settings.phone }}</a></li>{%- endif -%}
+      {%- if settings.email != blank -%}<li><strong>Email:</strong> <a href="mailto:{{ settings.email }}">{{ settings.email }}</a></li>{%- endif -%}
+      {%- if section.settings.areas != blank -%}<li><strong>Service areas:</strong> {{ section.settings.areas }}</li>{%- endif -%}
+    </ul>
+
+    <div class="contact-forms">
+      <div class="contact-form card">
+        <h3>Contact Us</h3>
+        {%- form 'contact', id: 'contact-quote' -%}
+          {%- if form.posted_successfully? -%}
+            <p class="form-success" data-form-msg="contact-quote" style="display:none">Thank you for contacting us. We will get back to you as soon as possible.</p>
+          {%- endif -%}
+          {%- if form.errors -%}<p class="form-error" data-form-msg="contact-quote" style="display:none">{{ form.errors | default_errors }}</p>{%- endif -%}
+          <div class="field"><label>Name</label><input type="text" name="contact[name]" required></div>
+          <div class="field"><label>Phone</label><input type="tel" name="contact[phone]" required></div>
+          <div class="field"><label>Email</label><input type="email" name="contact[email]" required></div>
+          <div class="field"><label>Zip Code</label><input type="text" name="contact[Zip Code]"></div>
+          <div class="field">
+            <label>Area of Interest</label>
+            <div class="checkbox-group">
+              <label class="checkbox"><input type="checkbox" class="aoi-option" value="Trash Bin Cleaning"> Trash Bin Cleaning</label>
+              <label class="checkbox"><input type="checkbox" class="aoi-option" value="Pressure Washing"> Pressure Washing</label>
+              <label class="checkbox"><input type="checkbox" class="aoi-option" value="Junk Removal"> Junk Removal</label>
+              <label class="checkbox"><input type="checkbox" class="aoi-option" value="Dumpster Rentals"> Dumpster Rentals</label>
+              <label class="checkbox"><input type="checkbox" class="aoi-option" value="Other"> Other</label>
+            </div>
+            <!-- Shopify rejects array fields; we post the selected options as one comma-separated value. -->
+            <input type="hidden" name="contact[Area of Interest]" class="aoi-hidden">
+          </div>
+          <div class="field"><label>Details (Optional)</label><textarea name="contact[body]" rows="4"></textarea></div>
+          <button type="submit" class="btn btn--primary">Send <span class="arrow">&rarr;</span></button>
+        {%- endform -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Shopify sets form.posted_successfully? page-wide, so BOTH forms render a message.
+  // The submitted form's id is appended to the URL as the hash (#contact-simple / #contact-quote).
+  // Reveal only the message belonging to the form that was actually submitted.
+  (function () {
+    var id = (location.hash || '').replace('#', '');
+    if (id) {
+      document.querySelectorAll('[data-form-msg="' + id + '"]').forEach(function (el) {
+        el.style.display = 'block';
+      });
+    }
+    // Quote form: roll the checked "Area of Interest" boxes into one field (Shopify rejects arrays).
+    var qForm = document.getElementById('contact-quote');
+    if (qForm) {
+      qForm.addEventListener('submit', function () {
+        var vals = [];
+        qForm.querySelectorAll('.aoi-option:checked').forEach(function (c) { vals.push(c.value); });
+        var hidden = qForm.querySelector('.aoi-hidden');
+        if (hidden) hidden.value = vals.join(', ');
+      });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Contact",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Get in Touch" },
+    { "type": "text", "id": "areas", "label": "Service areas", "default": "Westlake Village, Agoura Hills, Oak Park, Thousand Oaks, Newbury Park, Calabasas, Hidden Hills, Moorpark, Santa Rosa Valley, west Simi Valley" }
+  ],
+  "presets": [{ "name": "Contact" }]
+}
+{% endschema %}

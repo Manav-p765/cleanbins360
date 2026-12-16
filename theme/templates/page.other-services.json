@@ -1,0 +1,63 @@
+{
+  "sections": {
+    "hero": {
+      "type": "page-hero",
+      "settings": {
+        "tint": true,
+        "asset_image": "dumpster-rentals.jpg",
+        "eyebrow": "Beyond The Bins",
+        "heading": "All Things Clean. All Things Outside.",
+        "text": "A cleaner home feels better, inside and out. From pressure washing and dumpster rentals to junk removal, Clean Bins 360 makes it easy to keep your property clean, fresh, and looking its best. One local company, multiple services, less hassle.",
+        "cta_label": "Get a Quote",
+        "cta_url": "/pages/contact-us"
+      }
+    },
+    "cards": {
+      "type": "other-services",
+      "blocks": {
+        "pw": {
+          "type": "service",
+          "settings": {
+            "title": "Pressure Washing",
+            "tagline": "Driveways, walkways, patios and hardscapes \u2014 restored to a fresh, clean look.",
+            "asset_image": "pressure-2.jpg",
+            "link_label": "Learn More",
+            "url": "/pages/pressure-washing"
+          }
+        },
+        "dr": {
+          "type": "service",
+          "settings": {
+            "title": "Dumpster Rental",
+            "tagline": "Driveway-friendly dumpsters delivered and picked up on your schedule.",
+            "asset_image": "service-dumpster.png",
+            "link_label": "Learn More",
+            "url": "/pages/dumpster-rentals"
+          }
+        },
+        "jr": {
+          "type": "service",
+          "settings": {
+            "title": "Junk Removal",
+            "tagline": "Fast, hassle-free cleanouts \u2014 we load it, haul it, and sweep up.",
+            "asset_image": "junk-removal.jpeg",
+            "link_label": "Learn More",
+            "url": "/pages/junk-removal"
+          }
+        }
+      },
+      "block_order": ["pw", "dr", "jr"],
+      "settings": { "tint": false }
+    },
+    "cta": {
+      "type": "cta-band",
+      "settings": {
+        "heading": "Not sure what you need? Just ask.",
+        "text": "Call 818-925-BINS (818-925-2467) or send us a message and we'll help you pick the right service.",
+        "cta_label": "Get a Quote",
+        "cta_url": "/pages/contact-us"
+      }
+    }
+  },
+  "order": ["hero", "cards", "cta"]
+}

@@ -1,0 +1,78 @@
+<section class="section{% if section.settings.tint %} section--tint{% endif %}">
+  <div class="container">
+    {%- if section.settings.heading != blank or section.settings.text != blank -%}
+      <div class="text-center" style="margin-bottom:var(--head-gap)">
+        {%- if section.settings.eyebrow != blank -%}<span class="eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+        {%- if section.settings.heading != blank -%}<h2>{{ section.settings.heading }}</h2>{%- endif -%}
+        {%- if section.settings.text != blank -%}<p class="os-intro">{{ section.settings.text }}</p>{%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="os-grid">
+      {%- for block in section.blocks -%}
+        <a class="card os-card" href="{{ block.settings.url }}" {{ block.shopify_attributes }}>
+          {%- if block.settings.image != blank -%}
+            <img src="{{ block.settings.image | image_url: width: 640 }}" alt="{{ block.settings.title | escape }}" width="400" height="200" loading="lazy">
+          {%- elsif block.settings.asset_image != blank -%}
+            <img src="{{ block.settings.asset_image | asset_url }}" alt="{{ block.settings.title | escape }}" width="400" height="200" loading="lazy">
+          {%- endif -%}
+          <div class="os-card__body">
+            <h3>{{ block.settings.title }}</h3>
+            {%- if block.settings.tagline != blank -%}<p>{{ block.settings.tagline }}</p>{%- endif -%}
+            <span class="os-card__link">{{ block.settings.link_label | default: 'Learn More' }} <span class="arrow">&rarr;</span></span>
+          </div>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  .os-intro{max-width:720px;margin:12px auto 0;color:#4a5568}
+  .os-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;align-items:stretch}
+  .os-card{display:flex;flex-direction:column;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s ease,box-shadow .15s ease}
+  .os-card:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(16,42,80,.15)}
+  .os-card:focus-visible{outline:3px solid var(--color-blue);outline-offset:2px}
+  .os-card img{width:100%;height:210px;object-fit:cover;object-position:center 35%;display:block}
+  .os-card__body{padding:22px 24px 26px;display:flex;flex-direction:column;flex:1 1 auto}
+  .os-card__body h3{margin:0 0 8px}
+  .os-card__body p{margin:0 0 16px;color:#4a5568;font-size:.96rem;flex:1 1 auto}
+  .os-card__link{font-weight:700;color:var(--color-blue)}
+  @media(max-width:860px){.os-grid{grid-template-columns:1fr;gap:18px}.os-card img{height:220px}}
+</style>
+
+{% schema %}
+{
+  "name": "Other services grid",
+  "settings": [
+    { "type": "checkbox", "id": "tint", "label": "Tinted background", "default": false },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "heading", "label": "Heading" },
+    { "type": "textarea", "id": "text", "label": "Intro text" }
+  ],
+  "blocks": [
+    {
+      "type": "service",
+      "name": "Service",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "asset_image", "label": "Theme asset image filename (fallback)" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Service" },
+        { "type": "textarea", "id": "tagline", "label": "Short description" },
+        { "type": "text", "id": "link_label", "label": "Link label", "default": "Learn More" },
+        { "type": "url", "id": "url", "label": "Link to service page" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Other services grid",
+      "blocks": [
+        { "type": "service", "settings": { "title": "Pressure Washing", "tagline": "Driveways, walkways, patios and hardscapes — restored to a fresh, clean look.", "asset_image": "icon-pressure-washing.jpg", "url": "/pages/pressure-washing" } },
+        { "type": "service", "settings": { "title": "Dumpster Rental", "tagline": "Driveway-friendly dumpsters delivered and picked up on your schedule.", "asset_image": "icon-dumpster-rental.jpg", "url": "/pages/dumpster-rentals" } },
+        { "type": "service", "settings": { "title": "Junk Removal", "tagline": "Fast, hassle-free cleanouts — we load it, haul it, and sweep up.", "asset_image": "icon-junk-removal.jpg", "url": "/pages/junk-removal" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,589 @@
+{%- comment -%}
+  Holiday Gift Shop.
+
+  Prices, the extra-bin charge and the service-area list are NOT written here. The page asks
+  the backend for them (/api/gift?action=packages) and renders whatever comes back, and the
+  backend prices the order again from package ids and bin counts when checkout is created. So
+  editing this page in a browser can only ever misinform the buyer -- it cannot change what
+  they are charged.
+
+  A buyer can add several packages to one gift. They are for the same person, so the purchase
+  produces ONE certificate number covering everything: one number to read out, one phone call.
+
+  Accessibility notes, because several decisions here look like styling but are not:
+    * Each card's "Add" is a real button, so the whole thing works from the keyboard. Bin
+      counts are real selects with real labels.
+    * A failed submit focuses an error summary that links to the field at fault, and the field
+      keeps its own inline message. Either alone leaves somebody stuck.
+    * The cart and the total are polite live regions, so adding a package and changing a bin
+      count are announced rather than silently re-rendering.
+    * The sticky bar reserves body padding while it is on screen, so it never covers the last
+      row of content or a focused field.
+{%- endcomment -%}
+
+<section class="gift" data-gift data-backend="{{ section.settings.backend_url }}">
+  <div class="container">
+
+    <div class="gift__intro">
+      <h2>{{ section.settings.heading | default: 'Choose a gift package' }}</h2>
+      <p class="lead">{{ section.settings.subheading | default: 'Two bins are included in every package. Add as many more as you like, and combine packages if you want to give more than one.' }}</p>
+    </div>
+
+    <p class="gift__loading" data-gift-loading>Loading the gift packages&hellip;</p>
+
+    <form class="gift__form" data-gift-form hidden novalidate>
+
+      <div class="gift__summary-error" data-gift-summary hidden tabindex="-1" role="alert" aria-labelledby="gift-error-title">
+        <h3 id="gift-error-title">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.2v.3"/></svg>
+          Please check the following
+        </h3>
+        <ul data-gift-summary-list></ul>
+      </div>
+
+      <h3 class="gift__legend">Gift packages</h3>
+      <ul class="gift__cards" data-gift-cards></ul>
+
+      <div data-gift-services-wrap hidden>
+        <h3 class="gift__legend gift__legend--sub">More ways to give</h3>
+        <ul class="gift__cards gift__cards--services" data-gift-services></ul>
+      </div>
+
+      <!-- ---------- Your gift so far ---------- -->
+      <div class="gift__cart" data-gift-cart hidden>
+        <div class="gift__cart-head">
+          <h3>Your gift</h3>
+          <span class="gift__cart-count" data-gift-count></span>
+        </div>
+        <ul class="gift__cart-list" data-gift-cart-list aria-live="polite"></ul>
+        <div class="gift__total">
+          <span class="gift__total-label">Total</span>
+          <strong class="gift__total-value" data-gift-total>&mdash;</strong>
+        </div>
+      </div>
+
+      <!-- ---------- Who it's for ---------- -->
+      <div class="gift__panel" data-gift-panel hidden>
+        <h3 class="gift__panel-title">Gift Purchase Details</h3>
+
+        <p class="gift__notice">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.3"/></svg>
+          <span>Shopping for multiple recipients? Please complete a separate checkout for each recipient so you receive individual e-gift certificates to forward to each person.</span>
+        </p>
+
+        <div class="gift__row">
+          <p class="gift__field" data-gift-field="name">
+            <label class="gift__label" for="gift-name">Your name</label>
+            <input id="gift-name" type="text" name="buyer_name" autocomplete="name" aria-describedby="gift-name-hint">
+            <span class="gift__hint" id="gift-name-hint">So we know who the gift is from.</span>
+          </p>
+          <p class="gift__field" data-gift-field="email">
+            <label class="gift__label" for="gift-email">Your email</label>
+            <input id="gift-email" type="email" name="buyer_email" autocomplete="email" inputmode="email" aria-describedby="gift-email-hint">
+            <span class="gift__hint" id="gift-email-hint">We send an e-gift certificate directly to your email to forward at your convenience. Nothing will be sent to your recipient, so your gift stays a surprise!</span>
+          </p>
+        </div>
+
+        <div class="gift__row gift__row--one">
+          <p class="gift__field" data-gift-field="area">
+            <label class="gift__label" for="gift-area">Which area does your recipient live in?</label>
+            <select id="gift-area" name="area_zip" data-gift-area aria-describedby="gift-area-hint"></select>
+            <span class="gift__hint" id="gift-area-hint">We can only clean bins inside our service area, so please check before buying.</span>
+          </p>
+        </div>
+
+        <button type="submit" class="btn btn--primary gift__buy" data-gift-buy>
+          <span data-gift-buy-label>Checkout</span>
+          <span class="arrow" aria-hidden="true">&rarr;</span>
+        </button>
+
+        <p class="gift__smallprint">
+          Fully prepaid. No subscription commitment and no automatic renewal.
+          Please ask your recipient to redeem by <span data-gift-redeemby>March 31, 2027</span>.
+        </p>
+      </div>
+    </form>
+
+    <div class="gift__how">
+      <h3>Pick it. Gift it. Forget the stink.</h3>
+      <ol class="gift__steps">
+        <li>
+          <span class="gift__stepicon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><rect x="2.5" y="4.5" width="19" height="13" rx="1.5"/><path d="M8 20.5h8M12 17.5v3"/></svg>
+          </span>
+          <span class="gift__stepnum">Pick it</span>
+          <span class="gift__steptext">Choose a package or service.</span>
+        </li>
+        <li>
+          <span class="gift__stepicon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="9.5" width="18" height="11.5" rx="1.5"/><path d="M2 9.5h20M12 9.5V21"/><path d="M12 9.5S10.6 3.2 8.2 3.2a2.3 2.3 0 0 0 0 6.3zM12 9.5s1.4-6.3 3.8-6.3a2.3 2.3 0 0 1 0 6.3z"/></svg>
+          </span>
+          <span class="gift__stepnum">Gift it</span>
+          <span class="gift__steptext">Forward the gift certificate we email you.</span>
+        </li>
+        <li>
+          <span class="gift__stepicon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/><path d="M8.8 14.6l2.1 2.1 4.3-4.3"/></svg>
+          </span>
+          <span class="gift__stepnum">Redeem it</span>
+          <span class="gift__steptext">They call <a href="tel:+18189252467" data-gift-phone>(818) 925-2467</a> and we take it from there.</span>
+        </li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Appears only once something is in the gift. Answers "where do I pay?" without the
+       buyer having to find the form further down the page. -->
+  <div class="gift__bar" data-gift-bar hidden>
+    <div class="container gift__bar-in">
+      <div class="gift__bar-sum">
+        <strong data-gift-bar-count></strong>
+        <span data-gift-bar-total></span>
+      </div>
+      <button type="button" class="btn btn--primary gift__bar-btn" data-gift-bar-btn>
+        Checkout <span class="arrow" aria-hidden="true">&rarr;</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .gift { padding: var(--section-y) 0; }
+  .gift .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+  .gift__intro { text-align: center; max-width: 62ch; margin: 0 auto 36px; }
+  .gift__intro h2 { margin: 0 0 8px; }
+  .gift__loading { text-align: center; color: var(--color-text-soft); padding: 40px 0; }
+
+  .gift__summary-error { background: #fdecea; border: 1px solid #e4a9a1; border-left: 4px solid #a32c1c;
+    border-radius: 12px; padding: 16px 18px; margin: 0 auto 26px; max-width: 760px; }
+  .gift__summary-error:focus-visible { outline: 3px solid #a32c1c; outline-offset: 2px; }
+  .gift__summary-error h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 1rem; color: #8f2318; }
+  .gift__summary-error svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .gift__summary-error ul { margin: 0; padding-left: 20px; }
+  .gift__summary-error a { color: #8f2318; }
+
+  .gift__legend { margin: 0 0 14px; font-size: 1.05rem; font-weight: 700; }
+  .gift__legend--sub { margin-top: 34px; font-size: .95rem; text-transform: uppercase; letter-spacing: .06em; color: var(--color-text-soft); }
+
+  .gift__cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); }
+
+  .gift-card { position: relative; display: flex; flex-direction: column; height: 100%;
+    background: var(--color-tint); border: 2px solid transparent; border-radius: var(--radius-lg);
+    padding: 22px; box-sizing: border-box;
+    transition: border-color .18s ease, box-shadow .18s ease, background .18s ease; }
+  .gift-card.is-on { border-color: var(--color-blue); background: #fff; box-shadow: var(--shadow); }
+
+  .gift-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .gift-card__kind { font-size: .74rem; letter-spacing: .09em; text-transform: uppercase; color: var(--color-text-soft); font-weight: 600; }
+  .gift-card__icon { flex: none; width: 34px; height: 34px; color: var(--color-blue); }
+  .gift-card__icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .gift-card__price { display: block; font-size: 2.25rem; font-weight: 700; color: var(--color-blue);
+    line-height: 1.05; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .gift-card__name { font-size: 1.14rem; font-weight: 700; margin: 8px 0 6px; }
+  .gift-card__blurb { color: var(--color-text-soft); font-size: .93rem; margin: 0 0 14px; flex: 1 0 auto; }
+  .gift-card__extra { display: block; font-size: .76rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .03em; background: #fff; border-radius: 10px; padding: 9px 11px; color: var(--color-blue); text-align: center; }
+  .gift-card.is-on .gift-card__extra { background: var(--color-tint); }
+  .gift-card__tagline { font-style: italic; color: var(--color-text-soft); font-size: .86rem; margin: 13px 0 0; }
+
+  .gift-card__actions { display: flex; align-items: flex-end; gap: 10px; margin-top: 16px;
+    padding-top: 15px; border-top: 1px solid var(--color-border); }
+  .gift-card__bins { display: flex; flex-direction: column; gap: 4px; font-size: .78rem; font-weight: 600; color: var(--color-text-soft); }
+  .gift-card__bins select { font: inherit; font-size: .9rem; min-height: 44px; padding: 8px 10px;
+    border: 1px solid #7c8fab; border-radius: 9px; background: #fff; color: var(--color-text); }
+  .gift-card__add { flex: 1; min-height: 44px; justify-content: center; padding: 12px 16px; font-size: .95rem; }
+  .gift-card__add.is-added { background: var(--color-green); color: #0f3d12; border-color: var(--color-green); }
+
+  .gift-card--featured { background: #0e2a63; color: #fff; }
+  .gift-card--featured .gift-card__kind,
+  .gift-card--featured .gift-card__blurb,
+  .gift-card--featured .gift-card__tagline { color: #cfe0ff; }
+  .gift-card--featured .gift-card__price,
+  .gift-card--featured .gift-card__icon { color: var(--color-sky); }
+  .gift-card--featured .gift-card__extra { background: rgba(255,255,255,.14); color: #fff; }
+  .gift-card--featured .gift-card__actions { border-top-color: rgba(255,255,255,.22); }
+  .gift-card--featured .gift-card__bins { color: #cfe0ff; }
+  .gift-card--featured.is-on { background: #0b2150; border-color: var(--color-sky); }
+  .gift-card--featured.is-on .gift-card__extra { background: rgba(255,255,255,.18); color: #fff; }
+  .gift-card--featured .gift-card__badge { position: absolute; top: -11px; left: 22px;
+    background: var(--color-green); color: #0f3d12; font-size: .7rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .07em; padding: 5px 11px; border-radius: 999px; }
+
+  /* ---------- Your gift ---------- */
+  .gift__cart { background: #fff; border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow); padding: 22px 26px; max-width: 760px; margin: 34px auto 0; }
+  .gift__cart-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .gift__cart-head h3 { margin: 0; font-size: 1.1rem; }
+  .gift__cart-count { font-size: .85rem; color: var(--color-text-soft); }
+  .gift__cart-list { list-style: none; margin: 0; padding: 0; }
+  .gift__cart-list li { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--color-border); }
+  .gift__cart-name { flex: 1; min-width: 0; }
+  .gift__cart-name b { display: block; }
+  .gift__cart-name span { font-size: .84rem; color: var(--color-text-soft); }
+  .gift__cart-price { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .gift__cart-remove { background: none; border: 0; cursor: pointer; color: #8f2318; font: inherit;
+    font-size: .84rem; text-decoration: underline; min-height: 44px; min-width: 44px; padding: 0 4px; }
+  .gift__cart-remove:focus-visible { outline: 3px solid #a32c1c; outline-offset: 2px; border-radius: 6px; }
+
+  .gift__total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 16px; }
+  .gift__total-label { font-size: 1.05rem; font-weight: 600; }
+  .gift__total-value { font-size: 2rem; color: var(--color-blue); font-variant-numeric: tabular-nums; }
+
+  /* ---------- Who it's for ---------- */
+  .gift__panel { background: #fff; border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow); padding: 26px; max-width: 760px; margin: 18px auto 0; }
+  .gift__panel-title { margin: 0 0 14px; font-size: 1.15rem; }
+  .gift__notice { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 20px;
+    background: var(--color-tint); border: 1px solid #d6e6ff; border-radius: 12px;
+    padding: 12px 14px; font-size: .88rem; color: #33405a; line-height: 1.5; }
+  .gift__notice svg { flex: none; width: 19px; height: 19px; margin-top: 1px; fill: none;
+    stroke: var(--color-blue); stroke-width: 2; stroke-linecap: round; }
+  .gift__row { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin: 0 0 16px; }
+  .gift__row--one { grid-template-columns: 1fr; }
+  .gift__field { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+  .gift__field[hidden] { display: none; }
+  .gift__label { font-weight: 600; font-size: .9rem; }
+  .gift__field input, .gift__field select { font: inherit; min-height: 46px; padding: 12px 13px;
+    border: 1px solid #7c8fab; border-radius: 10px; background: #fff; width: 100%; box-sizing: border-box; color: var(--color-text); }
+  .gift__field input:focus-visible, .gift__field select:focus-visible,
+  .gift-card__bins select:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 1px; border-color: var(--color-blue); }
+  .gift__hint { font-size: .8rem; color: var(--color-text-soft); }
+  .gift__field.has-error input, .gift__field.has-error select { border-color: #a32c1c; }
+  .gift__err { display: block; font-size: .82rem; color: #8f2318; font-weight: 600; }
+  .gift__buy { margin-top: 6px; width: 100%; justify-content: center; min-height: 52px; font-size: 1.05rem; }
+  .gift__buy[disabled] { opacity: .6; cursor: progress; }
+  .gift__smallprint { font-size: .82rem; color: var(--color-text-soft); margin: 14px 0 0; text-align: center; }
+
+  /* ---------- How it works ---------- */
+  .gift__how { margin-top: 52px; background: var(--color-tint); border-radius: var(--radius-lg); padding: 30px; text-align: center; }
+  .gift__how h3 { margin: 0 0 22px; }
+  .gift__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  .gift__steps li { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .gift__stepicon { width: 40px; height: 40px; color: var(--color-blue); margin-bottom: 2px; }
+  .gift__stepicon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .gift__stepnum { font-size: .82rem; letter-spacing: .07em; text-transform: uppercase; color: var(--color-blue); font-weight: 700; }
+  .gift__steptext { color: var(--color-text-soft); font-size: .93rem; max-width: 30ch; }
+
+  /* ---------- Sticky summary ---------- */
+  .gift__bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: #fff;
+    border-top: 1px solid var(--color-border); box-shadow: 0 -4px 18px rgba(19,60,209,.10);
+    padding: 11px 0 calc(11px + env(safe-area-inset-bottom)); }
+  .gift__bar-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .gift__bar-sum { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+  .gift__bar-sum strong { font-size: .95rem; }
+  .gift__bar-sum span { font-size: 1.25rem; font-weight: 700; color: var(--color-blue); font-variant-numeric: tabular-nums; }
+  .gift__bar-btn { min-height: 48px; white-space: nowrap; }
+  body.gift-bar-on { padding-bottom: 92px; }
+
+  @media (max-width: 600px) {
+    .gift__panel, .gift__cart { padding: 20px; }
+    .gift__row { grid-template-columns: 1fr; }
+    .gift-card__price { font-size: 2rem; }
+    .gift-card__actions { flex-wrap: wrap; }
+    .gift-card__add { width: 100%; flex: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gift-card { transition: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+
+<script>
+(function () {
+  var root = document.querySelector('[data-gift]');
+  if (!root) return;
+  var backend = (root.getAttribute('data-backend') || '').replace(/\/+$/, '');
+  var form = root.querySelector('[data-gift-form]');
+  var cardsEl = root.querySelector('[data-gift-cards]');
+  var servicesEl = root.querySelector('[data-gift-services]');
+  var servicesWrap = root.querySelector('[data-gift-services-wrap]');
+  var cartEl = root.querySelector('[data-gift-cart]');
+  var cartList = root.querySelector('[data-gift-cart-list]');
+  var cartCount = root.querySelector('[data-gift-count]');
+  var panel = root.querySelector('[data-gift-panel]');
+  var areaSel = root.querySelector('[data-gift-area]');
+  var totalEl = root.querySelector('[data-gift-total]');
+  var buyBtn = root.querySelector('[data-gift-buy]');
+  var buyLabel = root.querySelector('[data-gift-buy-label]');
+  var loading = root.querySelector('[data-gift-loading]');
+  var summary = root.querySelector('[data-gift-summary]');
+  var summaryList = root.querySelector('[data-gift-summary-list]');
+  var bar = root.querySelector('[data-gift-bar]');
+  var barCount = root.querySelector('[data-gift-bar-count]');
+  var barTotal = root.querySelector('[data-gift-bar-total]');
+  var barBtn = root.querySelector('[data-gift-bar-btn]');
+
+  var cfg = null;
+  var cart = [];   // [{ pkgId, bins }]
+  // Staff end-to-end test: ?test=<key> reveals the 50c test package and is passed to checkout.
+  var testKey = (location.search.match(/[?&]test=([^&#]*)/) || [])[1] || '';
+
+  var GIFT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="9.5" width="18" height="11.5" rx="1.5"/><path d="M2 9.5h20M12 9.5V21"/><path d="M12 9.5S10.6 3.2 8.2 3.2a2.3 2.3 0 0 0 0 6.3zM12 9.5s1.4-6.3 3.8-6.3a2.3 2.3 0 0 1 0 6.3z"/></svg>';
+  var SERVICE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20.5h18"/><path d="M5 20.5V12l7-4.5 7 4.5v8.5"/><path d="M10 20.5v-5h4v5"/></svg>';
+
+  var money = function (n) { return '$' + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, ''); };
+  var pkgOf = function (id) { for (var i = 0; i < cfg.packages.length; i++) if (cfg.packages[i].id === id) return cfg.packages[i]; return null; };
+  var fieldEl = function (n) { return root.querySelector('[data-gift-field="' + n + '"]'); };
+
+  // Mirrors lib/gift.js exactly, for display only. The backend prices the order again before
+  // taking a penny, so if these two ever disagree the backend wins.
+  function priceOf(pkg, bins) {
+    if (!pkg.binned) return pkg.basePrice;
+    var extraBins = Math.max(0, bins - cfg.includedBins);
+    return pkg.basePrice + extraBins * cfg.extraBinPrice * pkg.cleanings;
+  }
+  function cartTotal() {
+    return cart.reduce(function (a, it) { return a + priceOf(pkgOf(it.pkgId), it.bins); }, 0);
+  }
+  function inCart(id) { for (var i = 0; i < cart.length; i++) if (cart[i].pkgId === id) return i; return -1; }
+
+  function binOptions(selected) {
+    var out = '';
+    for (var b = cfg.includedBins; b <= cfg.maxBins; b++) {
+      out += '<option value="' + b + '"' + (b === selected ? ' selected' : '') + '>' + b + ' bins</option>';
+    }
+    return out;
+  }
+
+  function cardHtml(p, featured) {
+    var binsId = 'bins-' + p.id;
+    var kind = p.binned
+      ? (p.cleanings === 1 ? 'One cleaning' : p.cleanings === 2 ? 'Two cleanings' : 'One full year')
+      : 'Service';
+    return '<li><div class="gift-card' + (featured ? ' gift-card--featured' : '') + '" data-card="' + p.id + '">' +
+      (featured ? '<span class="gift-card__badge">Best value</span>' : '') +
+      '<span class="gift-card__top">' +
+        '<span class="gift-card__kind">' + kind + '</span>' +
+        '<span class="gift-card__icon">' + (p.binned ? GIFT_SVG : SERVICE_SVG) + '</span>' +
+      '</span>' +
+      '<span class="gift-card__price" data-card-price>' + money(p.basePrice) + '</span>' +
+      '<span class="gift-card__name">' + p.name + '</span>' +
+      '<span class="gift-card__blurb">' + p.blurb + '.</span>' +
+      (p.binned ? '<span class="gift-card__extra">+' + money(cfg.extraBinPrice) + ' for each additional bin, per cleaning</span>' : '') +
+      (p.tagline ? '<span class="gift-card__tagline">' + p.tagline + '</span>' : '') +
+      '<span class="gift-card__actions">' +
+        (p.binned
+          ? '<label class="gift-card__bins" for="' + binsId + '">Bins' +
+              '<select id="' + binsId + '" data-card-bins>' + binOptions(cfg.includedBins) + '</select></label>'
+          : '') +
+        '<button type="button" class="btn btn--primary gift-card__add" data-card-add>Add to gift</button>' +
+      '</span>' +
+    '</div></li>';
+  }
+
+  function renderCards() {
+    var binned = cfg.packages.filter(function (p) { return p.binned && !p.hidden; });
+    var extras = cfg.packages.filter(function (p) { return !p.binned && !p.hidden; });
+    var hidden = cfg.packages.filter(function (p) { return p.hidden; });
+
+    cardsEl.innerHTML = binned.map(function (p) { return cardHtml(p, p.id === 'year'); }).join('') +
+      hidden.map(function (p) { return cardHtml(p, false); }).join('');
+    if (extras.length) {
+      servicesWrap.hidden = false;
+      servicesEl.innerHTML = extras.map(function (p) { return cardHtml(p, false); }).join('');
+    }
+
+    areaSel.innerHTML = '<option value="">Choose an area…</option>';
+    cfg.areas.forEach(function (a) {
+      var o = document.createElement('option');
+      o.value = a.zip; o.textContent = a.label;
+      areaSel.appendChild(o);
+    });
+
+    var by = root.querySelector('[data-gift-redeemby]');
+    if (by && cfg.redeemBy) by.textContent = cfg.redeemBy;
+    var ph = root.querySelector('[data-gift-phone]');
+    if (ph && cfg.redeemPhone) { ph.textContent = cfg.redeemPhone; ph.href = 'tel:' + cfg.redeemPhone.replace(/[^0-9+]/g, ''); }
+
+    loading.hidden = true;
+    form.hidden = false;
+  }
+
+  function syncCards() {
+    Array.prototype.forEach.call(root.querySelectorAll('.gift-card'), function (el) {
+      var id = el.getAttribute('data-card');
+      var i = inCart(id);
+      var p = pkgOf(id);
+      var binsSel = el.querySelector('[data-card-bins]');
+      var bins = binsSel ? parseInt(binsSel.value, 10) : 0;
+      el.classList.toggle('is-on', i >= 0);
+      var btn = el.querySelector('[data-card-add]');
+      btn.textContent = i >= 0 ? 'Added - remove' : 'Add to gift';
+      btn.classList.toggle('is-added', i >= 0);
+      btn.setAttribute('aria-pressed', i >= 0 ? 'true' : 'false');
+      var priceEl = el.querySelector('[data-card-price]');
+      if (priceEl) priceEl.textContent = money(priceOf(p, bins));
+    });
+  }
+
+  function renderCart() {
+    cartEl.hidden = !cart.length;
+    panel.hidden = !cart.length;
+    if (!cart.length) {
+      bar.hidden = true;
+      document.body.classList.remove('gift-bar-on');
+      return;
+    }
+    cartList.innerHTML = cart.map(function (it) {
+      var p = pkgOf(it.pkgId);
+      return '<li>' +
+        '<span class="gift__cart-name"><b>' + p.name + '</b>' +
+          '<span>' + (p.binned ? it.bins + ' bins' : p.blurb) + '</span></span>' +
+        '<span class="gift__cart-price">' + money(priceOf(p, it.bins)) + '</span>' +
+        '<button type="button" class="gift__cart-remove" data-cart-remove="' + it.pkgId + '">Remove</button>' +
+      '</li>';
+    }).join('');
+    cartCount.textContent = cart.length + (cart.length === 1 ? ' package' : ' packages');
+    totalEl.textContent = money(cartTotal());
+    barCount.textContent = cart.length + (cart.length === 1 ? ' package' : ' packages');
+    barTotal.textContent = money(cartTotal());
+    bar.hidden = false;
+    document.body.classList.add('gift-bar-on');
+  }
+
+  function refresh() { syncCards(); renderCart(); }
+
+  // ---- adding / removing ----
+  function onCardClick(e) {
+    var btn = e.target.closest('[data-card-add]');
+    if (!btn) return;
+    var card = btn.closest('.gift-card');
+    var id = card.getAttribute('data-card');
+    var binsSel = card.querySelector('[data-card-bins]');
+    var bins = binsSel ? parseInt(binsSel.value, 10) : 0;
+    var i = inCart(id);
+    if (i >= 0) cart.splice(i, 1); else cart.push({ pkgId: id, bins: bins });
+    clearErrors();
+    refresh();
+  }
+  function onCardChange(e) {
+    if (!e.target.matches('[data-card-bins]')) return;
+    var card = e.target.closest('.gift-card');
+    var id = card.getAttribute('data-card');
+    var i = inCart(id);
+    if (i >= 0) cart[i].bins = parseInt(e.target.value, 10);
+    refresh();
+  }
+  cardsEl.addEventListener('click', onCardClick);
+  cardsEl.addEventListener('change', onCardChange);
+  servicesEl.addEventListener('click', onCardClick);
+  servicesEl.addEventListener('change', onCardChange);
+
+  cartList.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-cart-remove]');
+    if (!btn) return;
+    var i = inCart(btn.getAttribute('data-cart-remove'));
+    if (i >= 0) cart.splice(i, 1);
+    refresh();
+  });
+
+  barBtn.addEventListener('click', function () {
+    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    var first = panel.querySelector('select, input');
+    if (first) setTimeout(function () { first.focus({ preventScroll: true }); }, 350);
+  });
+
+  // ---- errors ----
+  function clearErrors() {
+    summary.hidden = true;
+    summaryList.innerHTML = '';
+    ['area', 'name', 'email'].forEach(function (n) {
+      var f = fieldEl(n);
+      if (!f) return;
+      f.classList.remove('has-error');
+      var e = f.querySelector('.gift__err');
+      if (e) e.remove();
+      var input = f.querySelector('input, select');
+      if (input) { input.removeAttribute('aria-invalid'); input.setAttribute('aria-describedby', input.id + '-hint'); }
+    });
+  }
+  function markError(name, message) {
+    var f = fieldEl(name); if (!f) return;
+    var input = f.querySelector('input, select');
+    f.classList.add('has-error');
+    var err = document.createElement('span');
+    err.className = 'gift__err'; err.id = input.id + '-err'; err.textContent = message;
+    f.appendChild(err);
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', input.id + '-hint ' + err.id);
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    a.href = '#' + input.id; a.textContent = message;
+    a.addEventListener('click', function (ev) { ev.preventDefault(); input.focus(); });
+    li.appendChild(a); summaryList.appendChild(li);
+  }
+  function showSummary(msg) {
+    if (!summaryList.children.length && msg) {
+      var li = document.createElement('li'); li.textContent = msg; summaryList.appendChild(li);
+    }
+    summary.hidden = false;
+    summary.focus();
+  }
+
+  // ---- submit ----
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    clearErrors();
+    if (!cart.length) return showSummary('Please add at least one gift package.');
+
+    var name = form.buyer_name.value.trim();
+    var email = form.buyer_email.value.trim();
+    var needsArea = cart.some(function (it) { return pkgOf(it.pkgId).binned; });
+    var bad = 0;
+    if (needsArea && !areaSel.value) { markError('area', 'Choose the area your recipient lives in.'); bad++; }
+    if (!name) { markError('name', 'Please tell us your name.'); bad++; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { markError('email', 'Enter a valid email address so we can send the certificate.'); bad++; }
+    if (bad) return showSummary('');
+
+    buyBtn.disabled = true;
+    buyBtn.setAttribute('aria-busy', 'true');
+    buyLabel.textContent = 'Taking you to checkout…';
+
+    fetch(backend + '/api/gift?action=checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        items: cart.map(function (it) { return { pkgId: it.pkgId, bins: it.bins }; }),
+        area_zip: needsArea ? areaSel.value : '',
+        buyer_name: name,
+        buyer_email: email,
+        test_key: testKey ? decodeURIComponent(testKey) : ''
+      })
+    })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.j.url) throw new Error(res.j.error || 'We could not start checkout. Nothing has been charged.');
+        window.location.href = res.j.url;
+      })
+      .catch(function (err) {
+        buyBtn.disabled = false;
+        buyBtn.removeAttribute('aria-busy');
+        buyLabel.textContent = 'Checkout';
+        showSummary(err.message || 'Something went wrong. Nothing has been charged.');
+      });
+  });
+
+  fetch(backend + '/api/gift?action=packages' + (testKey ? '&test=' + testKey : ''))
+    .then(function (r) { return r.json(); })
+    .then(function (data) { cfg = data; renderCards(); refresh(); })
+    .catch(function () {
+      loading.textContent = 'We could not load the gift packages just now. Please refresh, or call (818) 925-2467 and we will take your order over the phone.';
+    });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Gift shop",
+  "settings": [
+    { "type": "text", "id": "backend_url", "label": "Backend base URL (Vercel)", "default": "https://cleanbins360.vercel.app", "info": "Same value as the Sign-up and Account pages." },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Choose a gift package" },
+    { "type": "text", "id": "subheading", "label": "Sub-heading", "default": "Two bins are included in every package. Add as many more as you like, and combine packages if you want to give more than one." },
+    { "type": "paragraph", "content": "Package names, prices, the extra-bin charge and the service-area list all come from the backend, so there is one source for them and a browser cannot change what a buyer is charged." }
+  ],
+  "presets": [{ "name": "Gift shop" }]
+}
+{% endschema %}

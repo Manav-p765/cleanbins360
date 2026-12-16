@@ -1,0 +1,131 @@
+# ============================================================
+# Clean Bins 360 (Cinebins) — .gitignore
+# Stack: Shopify Liquid theme + thin Node/serverless backend (Stripe) + Postgres
+# ============================================================
+
+# ----- SECRETS & ENVIRONMENT (NEVER COMMIT) -----
+# Stripe secret keys, DB credentials, API tokens, webhook secrets live here.
+.env
+.env.*
+!.env.example
+*.env
+secrets.*
+*.secret
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+
+# Shopify Theme Kit config (contains store password/API token)
+config.yml
+config.*.yml
+
+# Stripe CLI / local config
+.stripe/
+
+# ----- NODE / BACKEND -----
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+.npm/
+.yarn/
+package-lock.json.bak
+
+# Build / compiled output
+dist/
+build/
+out/
+.cache/
+.parcel-cache/
+.next/
+.turbo/
+*.tsbuildinfo
+
+# ----- SHOPIFY CLI -----
+.shopify/
+# Shopify CLI theme/app local state & generated files
+*.lock.json
+
+# ----- DATABASE (Postgres) -----
+*.sql
+*.dump
+*.sqlite
+*.sqlite3
+*.db
+pg_dump*/
+db-backups/
+# (If you intend to commit migration .sql files, whitelist that folder:)
+# !migrations/**/*.sql
+
+# ----- LOGS & TEMP -----
+logs/
+*.log
+tmp/
+temp/
+*.tmp
+*.pid
+*.seed
+
+# ----- TESTING / COVERAGE -----
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# ----- OS FILES -----
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# ----- EDITOR / IDE -----
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.shared.json
+.idea/
+*.swp
+*.swo
+*~
+
+# ----- LOCAL / MISC CONFIG -----
+*.local
+settings.local.json
+config.local.*
+.history/
+
+# ============================================================
+# LARGE MEDIA (optional) — uncomment if assets should NOT be
+# version-controlled (recommended: serve via Shopify CDN, not git).
+# Large binaries bloat the repo history permanently.
+# Consider Git LFS instead if you must track them.
+# ============================================================
+# assets/video/
+# *.mp4
+# *.mov
+# *.webm
+# assets/**/*.psd
+# assets/**/*.ai
+# assets/**/*.zip
+
+# Raw Workiz exports (superseded by backend/lib/workiz-data.js)
+Custom client report-*.csv
+Custom Jobs Report-*.csv
+
+# ----- PRIVATE / SENSITIVE (kept local only) -----
+# Real customer PII (names, emails, home addresses) from the Workiz export.
+# Copy backend/lib/workiz-data.example.js to workiz-data.js to run locally.
+backend/lib/workiz-data.js
+# Internal client correspondence and planning notes
+*.eml
+Documents/

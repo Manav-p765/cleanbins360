@@ -1,0 +1,13 @@
+<section class="section">
+  <div class="container auth-card">
+    <h1 class="text-center">Activate your account</h1>
+    <p class="text-center" style="color:var(--color-text-soft)">Create a password to finish setting up your Clean Bins 360 account.</p>
+    {%- form 'activate_customer_password', novalidate: 'novalidate' -%}
+      {%- if form.errors -%}<p class="form-error">{{ form.errors | default_errors }}</p>{%- endif -%}
+      <div class="field"><label>Password</label><input type="password" name="customer[password]" autocomplete="new-password" required></div>
+      <div class="field"><label>Confirm password</label><input type="password" name="customer[password_confirmation]" autocomplete="new-password" required></div>
+      <button type="submit" class="btn btn--primary" style="width:100%;justify-content:center">Activate account</button>
+      <button type="submit" name="decline" class="btn btn--secondary" style="width:100%;justify-content:center;margin-top:10px">Decline invitation</button>
+    {%- endform -%}
+  </div>
+</section>

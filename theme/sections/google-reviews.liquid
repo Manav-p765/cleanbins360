@@ -1,0 +1,102 @@
+{%- assign g_svg = '<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#4285F4" d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z"/><path fill="#34A853" d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.1-7.45 2.1-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7C7.96 41.07 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.69 28.18c-.44-1.32-.69-2.73-.69-4.18s.25-2.86.69-4.18v-5.7H4.34C2.85 17.09 2 20.45 2 24s.85 6.91 2.34 9.88l7.35-5.7z"/><path fill="#EA4335" d="M24 10.75c3.23 0 6.13 1.11 8.41 3.29l6.31-6.31C34.91 4.18 29.93 2 24 2 15.4 2 7.96 6.93 4.34 14.12l7.35 5.7c1.73-5.2 6.58-9.07 12.31-9.07z"/></svg>' -%}
+<section class="section{% if section.settings.tint %} section--tint{% endif %}">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:var(--head-gap)">
+      {%- if section.settings.eyebrow != blank -%}<span class="eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+      {%- if section.settings.heading != blank -%}<h2>{{ section.settings.heading }}</h2>{%- endif -%}
+      <a class="greview-badge" href="{{ section.settings.reviews_url | default: '#' }}"{% if section.settings.reviews_url != blank %} target="_blank" rel="noopener"{% endif %}>
+        {{ g_svg }}
+        <span class="greview-badge__brand">Google</span>
+        <span class="greview-badge__score">{{ section.settings.rating | default: '5.0' }}</span>
+        <span class="greview-badge__stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+        {%- if section.settings.review_count != blank -%}<span class="greview-badge__count">{{ section.settings.review_count }} reviews</span>{%- endif -%}
+      </a>
+    </div>
+
+    {%- if section.settings.nicejob_id != blank -%}
+      <div class="nj-carousel"></div>
+      <script type="text/javascript" src="https://cdn.nicejob.co/js/sdk.min.js?id={{ section.settings.nicejob_id }}" defer></script>
+    {%- else -%}
+    <div class="carousel" data-carousel>
+      <div class="carousel__track">
+        {%- for block in section.blocks -%}
+          <div class="carousel__slide card greview-card" {{ block.shopify_attributes }}>
+            {%- if block.settings.date != blank -%}<div class="greview-card__date">{{ block.settings.date }}</div>{%- endif -%}
+            <div class="greview-card__stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <p class="greview-card__quote">{{ block.settings.quote }}</p>
+            <div class="greview-card__foot">
+              <span class="greview-card__g">{{ g_svg }}</span>
+              <span class="greview-card__name">{{ block.settings.name }}</span>
+              {%- if block.settings.url != blank -%}
+                <a class="greview-card__link" href="{{ block.settings.url }}" target="_blank" rel="noopener">View Review</a>
+              {%- elsif section.settings.reviews_url != blank -%}
+                <a class="greview-card__link" href="{{ section.settings.reviews_url }}" target="_blank" rel="noopener">View Review</a>
+              {%- endif -%}
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+      {%- if section.blocks.size > 3 -%}
+        <button class="carousel__btn carousel__btn--prev" aria-label="Previous">&lsaquo;</button>
+        <button class="carousel__btn carousel__btn--next" aria-label="Next">&rsaquo;</button>
+      {%- endif -%}
+    </div>
+    {%- endif -%}
+  </div>
+</section>
+
+<style>
+  .nj-carousel{min-height:260px}
+  .greview-badge{display:inline-flex;align-items:center;gap:10px;margin-top:14px;padding:10px 18px;background:#fff;border:1px solid #e5e9f0;border-radius:999px;box-shadow:0 4px 14px rgba(16,42,80,.08);text-decoration:none;color:inherit;font-weight:600}
+  .greview-badge__brand{font-weight:700}
+  .greview-badge__score{font-weight:800}
+  .greview-badge__stars{color:#fbbc05;letter-spacing:1px}
+  .greview-badge__count{color:#5a6a85;font-weight:600}
+  .greview-card{flex:0 0 310px;display:flex;flex-direction:column;text-align:left;padding:22px 24px}
+  .greview-card__date{font-size:.82rem;color:#8a97ad;margin-bottom:8px}
+  .greview-card__stars{color:#fbbc05;letter-spacing:2px;font-size:1.05rem;margin-bottom:10px}
+  .greview-card__quote{margin:0 0 18px;color:#2b3b55;line-height:1.5;flex:1 1 auto}
+  .greview-card__foot{display:flex;align-items:center;gap:10px;margin-top:auto}
+  .greview-card__g{display:inline-flex}.greview-card__g svg{width:20px;height:20px}
+  .greview-card__name{font-weight:700}
+  .greview-card__link{margin-left:auto;color:var(--color-blue);font-weight:600;font-size:.9rem;text-decoration:none}
+  .greview-card__link:hover{text-decoration:underline}
+</style>
+
+{% schema %}
+{
+  "name": "Google reviews",
+  "settings": [
+    { "type": "checkbox", "id": "tint", "label": "Tinted background", "default": true },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Reviews" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What Our Customers Say" },
+    { "type": "url", "id": "reviews_url", "label": "Link to your Google reviews" },
+    { "type": "text", "id": "nicejob_id", "label": "NiceJob widget ID (live reviews)", "default": "8294c3b7-2ea4-4982-bf6f-af682d4b01ad" },
+    { "type": "text", "id": "rating", "label": "Rating", "default": "5.0" },
+    { "type": "text", "id": "review_count", "label": "Review count (leave blank to hide)" }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        { "type": "text", "id": "date", "label": "Date" },
+        { "type": "textarea", "id": "quote", "label": "Review text" },
+        { "type": "text", "id": "name", "label": "Reviewer name" },
+        { "type": "url", "id": "url", "label": "Link to this review (optional)" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Google reviews",
+      "blocks": [
+        { "type": "review", "settings": { "date": "September 10, 2026", "quote": "Excellent service and bins are always carefully handled!!", "name": "Syd Dee" } },
+        { "type": "review", "settings": { "date": "September 10, 2026", "quote": "Low lift luxury. Just when you don't think you can stand the state of your bins a minute longer, along comes the text reminding you to leave your bins out.", "name": "Allyson" } },
+        { "type": "review", "settings": { "date": "September 7, 2026", "quote": "I LOVE my Wash Bins service!!! They are always on time, the day after trash day.", "name": "Patti Nishimura" } },
+        { "type": "review", "settings": { "date": "September 5, 2026", "quote": "Appreciate the advance notice.", "name": "Bonnie Hofmann" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

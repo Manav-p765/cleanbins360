@@ -1,0 +1,292 @@
+{%- liquid
+  assign zips = section.settings.service_zips | default: '91301,91302,91320,91360,91361,91362,91377,93012,93021,93065'
+  assign zipcities = section.settings.zip_city_rules | default: '93012:Santa Rosa Valley'
+-%}
+<section class="signup"
+  data-signup
+  data-zips="{{ zips | escape }}"
+  data-zip-cities="{{ zipcities | escape }}"
+  data-monthly-base="{{ settings.monthly_base | default: 45 }}"
+  data-quarterly-base="{{ settings.quarterly_base | default: 65 }}"
+  data-monthly-additional="{{ settings.monthly_additional | default: 20 }}"
+  data-quarterly-additional="{{ settings.quarterly_additional | default: 20 }}"
+  data-bimonthly-base="{{ settings.bimonthly_base | default: 55 }}"
+  data-bimonthly-additional="{{ settings.bimonthly_additional | default: 15 }}"
+  data-biannual-base="{{ settings.biannual_base | default: 119 }}"
+  data-biannual-additional="{{ settings.biannual_additional | default: 15 }}"
+  data-ondemand-base="{{ settings.ondemand_base | default: 139 }}"
+  data-ondemand-additional="{{ settings.ondemand_additional | default: 30 }}"
+  data-pk="{{ section.settings.stripe_pk }}"
+  data-backend="{{ section.settings.backend_url }}">
+  <div class="container">
+
+    <div class="signup__progress" aria-hidden="true">
+      <div class="signup__progress-step is-active" data-pstep="1"><span>1</span> Plan</div>
+      <div class="signup__progress-step" data-pstep="2"><span>2</span> Details &amp; Payment</div>
+    </div>
+
+    <div class="signup__layout">
+      <form class="signup__form" id="signup-form" novalidate>
+
+        <!-- STEP 1 — Plan & Bins -->
+        <div class="signup__step is-active" data-step="1">
+          <h2>Choose your plan</h2>
+          <p class="signup__hint">You can change your plan anytime before checkout.</p>
+          <div class="signup__plans">
+            <!-- All five plans are public as of the Oct 2026 pricing. Quarterly leads because
+                 it is the plan the owner steers customers toward. -->
+            <!-- Order matches the pricing section on the site. Quarterly is preselected
+                 because it is the plan the owner steers customers toward. -->
+            <label class="plan-select">
+              <input type="radio" name="plan" value="monthly">
+              <span class="plan-select__card">
+                <span class="plan-select__name">Monthly Service &middot; 12x per year</span>
+                <span class="plan-select__price" data-plan-price="monthly">${{ settings.monthly_base | default: 45 }}</span>
+                <span class="plan-select__meta">Includes 2 bins · +${{ settings.monthly_additional | default: 15 }} each additional bin · 12 Service Minimum</span>
+              </span>
+            </label>
+            <label class="plan-select">
+              <input type="radio" name="plan" value="bimonthly">
+              <span class="plan-select__card">
+                <span class="plan-select__name">Every 2 Months Service &middot; 6x per year</span>
+                <span class="plan-select__price" data-plan-price="bimonthly">${{ settings.bimonthly_base | default: 55 }}</span>
+                <span class="plan-select__meta">Includes 2 bins · +${{ settings.bimonthly_additional | default: 15 }} each additional bin · 6 Service Minimum</span>
+              </span>
+            </label>
+            <label class="plan-select">
+              <input type="radio" name="plan" value="quarterly" checked>
+              <span class="plan-select__card">
+                <span class="plan-select__badge">Most Popular</span>
+                <span class="plan-select__name">Quarterly Service &middot; 4x per year</span>
+                <span class="plan-select__price" data-plan-price="quarterly">${{ settings.quarterly_base | default: 65 }}</span>
+                <span class="plan-select__meta">Includes 2 bins · +${{ settings.quarterly_additional | default: 15 }} each additional bin · 4 Service Minimum</span>
+              </span>
+            </label>
+            <label class="plan-select">
+              <input type="radio" name="plan" value="biannual">
+              <span class="plan-select__card">
+                <span class="plan-select__name">Twice A Year Service &middot; 2x per year</span>
+                <span class="plan-select__price" data-plan-price="biannual">${{ settings.biannual_base | default: 119 }}</span>
+                <span class="plan-select__meta">Includes 2 bins · +${{ settings.biannual_additional | default: 15 }} each additional bin · 2 Service Minimum</span>
+              </span>
+            </label>
+            <label class="plan-select">
+              <input type="radio" name="plan" value="ondemand">
+              <span class="plan-select__card">
+                <span class="plan-select__name">On Demand Service &middot; one time</span>
+                <span class="plan-select__price" data-plan-price="ondemand">${{ settings.ondemand_base | default: 139 }}</span>
+                <span class="plan-select__meta">Includes 2 bins · +${{ settings.ondemand_additional | default: 30 }} each additional bin · No commitment</span>
+              </span>
+            </label>
+          </div>
+
+          <div class="signup__bins">
+            <label>Number of bins</label>
+            <div class="bin-counter">
+              <button type="button" class="bin-counter__btn" data-bins="-1" aria-label="Fewer bins">&minus;</button>
+              <input type="number" id="bin-count" name="bins" value="2" min="2" max="20" readonly>
+              <button type="button" class="bin-counter__btn" data-bins="1" aria-label="More bins">+</button>
+            </div>
+          </div>
+
+          <!-- Staff migration only (revealed on the phone sign-up link ?phone=1): save the card now,
+               NO charge today, first charge on this date. Never shown to the public. -->
+          <div class="signup__start" data-phone-only style="display:none;margin-top:16px">
+            <label>Start date <small>(staff only — no charge today; first charge on this date)</small></label>
+            <input type="date" name="start_date" style="padding:11px 12px;border:1px solid #dbe4f0;border-radius:9px;font:inherit">
+          </div>
+
+          <div class="signup__nav">
+            <button type="button" class="btn btn--primary" data-next>Continue <span class="arrow">&rarr;</span></button>
+          </div>
+        </div>
+
+        <!-- STEP 2 — Service Details -->
+        <div class="signup__step" data-step="2">
+          <h2>Your details</h2>
+          <div class="signup__grid">
+            <div class="field"><label>First name *</label><input type="text" name="first_name" required></div>
+            <div class="field"><label>Last name *</label><input type="text" name="last_name" required></div>
+            <div class="field"><label>Email *</label><input type="email" name="email" required></div>
+            <div class="field"><label>Cell phone * <small>(for text alerts)</small></label><input type="tel" name="phone" id="phone" inputmode="numeric" autocomplete="tel-national" maxlength="14" pattern="\(\d{3}\) \d{3}-\d{4}" title="Enter a 10-digit US phone number" placeholder="(555) 123-4567" required></div>
+          </div>
+          <div class="field" id="password-field">
+            <label>Create a password * <small>(to log in &amp; manage your account)</small></label>
+            <input type="password" name="password" id="password-input" minlength="6" autocomplete="new-password" required>
+            <p class="signup__hint" id="phone-signup-note" hidden>Phone sign-up: leave blank — the customer gets an email to set their own password &amp; log in.</p>
+          </div>
+
+          <h3>Service address</h3>
+          <div class="field signup__addr">
+            <label>Street address *</label>
+            <input type="text" name="service_address" id="service-address" autocomplete="off" required>
+            <div class="addr-suggestions" id="addr-suggestions" hidden role="listbox"></div>
+          </div>
+          <div class="signup__grid">
+            <div class="field"><label>City *</label><input type="text" name="service_city" required></div>
+            <div class="field">
+              <label>ZIP code *</label>
+              <select name="service_zip" id="service-zip" required>
+                <option value="">Select your ZIP…</option>
+                {%- assign ziplist = zips | split: ',' -%}
+                {%- for z in ziplist -%}
+                  <option value="{{ z | strip }}">{{ z | strip }}</option>
+                {%- endfor -%}
+                <option value="other">My ZIP isn't listed</option>
+              </select>
+              <p class="zip-msg" data-zip-msg></p>
+            </div>
+          </div>
+
+          <div class="signup__grid">
+            <div class="field">
+              <label>Trash pickup day *</label>
+              <select name="trash_day" required>
+                <option value="">Select…</option>
+                <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+                <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Bins typically emptied by *</label>
+              <select name="emptied_by" required>
+                <option value="">Select…</option>
+                <option>Before 8am</option><option>8am–11am</option><option>11am–2pm</option>
+                <option>2pm–5pm</option><option>After 5pm</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="signup__grid">
+            <div class="field">
+              <label>How did you hear about us?</label>
+              <select name="how_heard">
+                <option value="">Select…</option>
+                <option>Google</option><option>Facebook</option><option>Instagram</option>
+                <option>Friend or Family</option><option>Saw Truck</option><option>Flyer</option>
+                <option>Event</option><option>TV Commercial</option><option>Sponsorship</option>
+              </select>
+            </div>
+            <div class="field"><label>Gate code / access (optional)</label><input type="text" name="gate_code"></div>
+          </div>
+
+          <div class="field"><label>Special instructions (optional)</label><textarea name="instructions" rows="2"></textarea></div>
+
+          <label class="checkbox" style="margin:6px 0 14px">
+            <input type="checkbox" id="billing-same" name="billing_same" checked> Billing address same as service address
+          </label>
+          <div class="signup__billing-address" id="billing-address" hidden>
+            <h3>Billing address</h3>
+            <div class="field"><label>Street address</label><input type="text" name="billing_address"></div>
+            <div class="signup__grid">
+              <div class="field"><label>City</label><input type="text" name="billing_city"></div>
+              <div class="field"><label>ZIP code</label><input type="text" name="billing_zip" inputmode="numeric" maxlength="5" pattern="\d{5}"></div>
+            </div>
+          </div>
+
+          <h3 style="margin-top:26px">Payment</h3>
+
+          <div class="field">
+            <label>Coupon code (optional) <small>(a discount — apply before paying)</small></label>
+            <div class="promo-row">
+              <input type="text" name="coupon_code" id="coupon-code" placeholder="Enter coupon" autocomplete="off">
+              <button type="button" class="btn btn--secondary" id="coupon-apply">Apply</button>
+            </div>
+            <p class="promo-msg" id="coupon-msg"></p>
+          </div>
+
+          <div class="field">
+            <label>Referral / Partner code (optional) <small>(If a partner referred you, enter their code here)</small></label>
+            <input type="text" name="referral_code" id="referral-code" placeholder="Enter code" autocomplete="off">
+          </div>
+
+          <p class="signup__hint">Your card is securely saved for your subscription. Apple Pay &amp; Google Pay supported.</p>
+
+          <div id="payment-request-button"><!-- Apple/Google Pay button mounts here --></div>
+          <p class="signup__wallet-note" id="wallet-note" hidden>By paying with Apple Pay or Google Pay you agree to our <a href="/pages/terms" target="_blank">Terms</a> and <a href="/pages/privacy-policy" target="_blank">Privacy Policy</a>.</p>
+
+          <div class="field">
+            <label>Card details</label>
+            <div id="card-element" class="stripe-element">
+              <div class="stripe-element__placeholder">Secure card field — connecting to Stripe…</div>
+            </div>
+            <p class="stripe-note">🔒 Payments processed securely by Stripe. We never store your full card number.</p>
+            <p class="form-error" id="card-step-error" style="display:none"></p>
+          </div>
+
+          <div class="signup__nav">
+            <button type="button" class="btn btn--secondary" data-prev>Back</button>
+            <button type="button" class="btn btn--primary" id="open-review">Sign Up <span class="arrow">&rarr;</span></button>
+          </div>
+        </div>
+
+        <!-- Review & confirm — MODAL (opens from step 2 so payment stays "on step 2") -->
+        <div class="signup__modal" id="review-modal" hidden>
+          <div class="signup__modal-overlay" data-close-review></div>
+          <div class="signup__modal-card" role="dialog" aria-modal="true" aria-labelledby="review-modal-title" data-lenis-prevent>
+            <button type="button" class="signup__modal-close" data-close-review aria-label="Close">&times;</button>
+            <h2 id="review-modal-title">Review &amp; confirm</h2>
+            <div class="signup__review" data-review></div>
+
+            <div class="billing-explain">
+              <h3>How billing works</h3>
+              <p data-billing-explain></p>
+            </div>
+
+            <div class="billing-explain billing-explain--commit" data-commitment-box hidden>
+              <h3>Your service commitment</h3>
+              <p data-commitment></p>
+            </div>
+
+            <label class="checkbox" style="margin:14px 0">
+              <input type="checkbox" id="agree" required> I agree to the
+              <a href="/pages/terms" target="_blank">Terms</a> and
+              <a href="/pages/privacy-policy" target="_blank">Privacy Policy</a>.
+            </label>
+
+            <div id="signup-status-slot"></div>
+
+            <div class="signup__nav">
+              <button type="button" class="btn btn--secondary" data-close-review>Edit details</button>
+              <button type="submit" class="btn btn--primary" id="signup-submit">Complete Sign Up <span class="arrow">&rarr;</span></button>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <!-- LIVE SUMMARY -->
+      <aside class="signup__summary">
+        <h3>Your order</h3>
+        <div class="summary-row"><span>Plan</span><strong data-sum-plan>Quarterly Cleaning</strong></div>
+        <div class="summary-row"><span>Bins</span><strong data-sum-bins>2</strong></div>
+        <div class="summary-row summary-row--total"><span>Today's charge</span><strong data-sum-price>$65</strong></div>
+        <p class="summary-note" data-sum-note></p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+{%- if section.settings.stripe_pk != blank -%}
+  <script src="https://js.stripe.com/v3/" defer></script>
+{%- endif -%}
+<script src="{{ 'signup.js' | asset_url }}" defer></script>
+{%- if section.settings.google_maps_key != blank -%}
+  <script async src="https://maps.googleapis.com/maps/api/js?key={{ section.settings.google_maps_key | url_param_escape }}&libraries=places&loading=async&callback=cbInitPlaces"></script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Signup flow",
+  "settings": [
+    { "type": "header", "content": "Stripe" },
+    { "type": "text", "id": "stripe_pk", "label": "Stripe publishable key (pk_test_… / pk_live_…)" },
+    { "type": "text", "id": "backend_url", "label": "Backend base URL (Vercel)", "info": "e.g. https://your-app.vercel.app" },
+    { "type": "text", "id": "google_maps_key", "label": "Google Maps API key (address autocomplete)", "info": "Optional. Enables type-ahead address completion on the service address. Get one from Google Cloud → Places API." },
+    { "type": "header", "content": "Service area" },
+    { "type": "text", "id": "service_zips", "label": "Service-area ZIP codes (comma-separated)", "default": "91301,91302,91320,91360,91361,91362,91377,93012,93021,93065" },
+    { "type": "text", "id": "zip_city_rules", "label": "Part-served ZIP codes (ZIP:city)", "default": "93012:Santa Rosa Valley", "info": "For a ZIP we only cover part of. 93012 is Camarillo's ZIP and we only serve Santa Rosa Valley within it, so the city has to match too. Comma-separate more than one." },
+    { "type": "paragraph", "content": "Prices are set in Theme settings → Pricing (one place, updates everywhere)." }
+  ],
+  "presets": [{ "name": "Signup flow" }]
+}
+{% endschema %}

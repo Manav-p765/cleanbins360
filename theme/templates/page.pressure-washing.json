@@ -1,0 +1,197 @@
+{
+  "sections": {
+    "hero": {
+      "type": "page-hero",
+      "settings": {
+        "tint": true,
+        "asset_image": "hero-pressure.jpg",
+        "eyebrow": "Pressure Washing",
+        "heading": "Pressure Washing — Sidewalks • Walkways • Driveways • Hardscapes",
+        "text": "Over time, your concrete surfaces take a beating from dirt, grime, mold, mildew, and the elements. But that doesn't mean they have to stay stained or slippery. At Clean Bins 360, we specialize in residential pressure washing for outdoor hard surfaces to give your home the fresh, clean look it deserves.",
+        "cta_label": "Request a Free Quote",
+        "cta_url": "/pages/contact-us"
+      }
+    },
+    "benefits": {
+      "type": "benefits",
+      "settings": {
+        "tint": false,
+        "heading": "Benefits of Pressure Washing",
+        "columns": "4"
+      },
+      "blocks": {
+        "b1": {
+          "type": "benefit",
+          "settings": {
+            "icon": "sparkle",
+            "title": "Remove Stains & Buildup",
+            "text": "Get rid of oil stains, algae, dirt, mildew, and more."
+          }
+        },
+        "b2": {
+          "type": "benefit",
+          "settings": {
+            "icon": "shield",
+            "title": "Prevent Slip Hazards",
+            "text": "Clear away slippery mold and moss."
+          }
+        },
+        "b3": {
+          "type": "benefit",
+          "settings": {
+            "icon": "check",
+            "title": "Protect Your Surfaces",
+            "text": "Routine cleaning helps prevent erosion and premature wear."
+          }
+        },
+        "b4": {
+          "type": "benefit",
+          "settings": {
+            "icon": "home",
+            "title": "Boost Curb Appeal",
+            "text": "A clean exterior makes a big difference in how your home looks and feels."
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4"
+      ]
+    },
+    "process": {
+      "type": "how-it-works",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Our Pressure Washing Process"
+      },
+      "blocks": {
+        "h1": {
+          "type": "step",
+          "settings": {
+            "title": "Inspect & Prep",
+            "text": "We assess your concrete or paver surface and remove loose debris before cleaning."
+          }
+        },
+        "h2": {
+          "type": "step",
+          "settings": {
+            "title": "High-Pressure Clean",
+            "text": "Using professional-grade equipment, we apply the right amount of pressure to safely lift grime without damaging your surfaces."
+          }
+        },
+        "h3": {
+          "type": "step",
+          "settings": {
+            "title": "Final Rinse",
+            "text": "For patios and high-traffic areas, we finish with a fresh water rinse to keep your surfaces looking like new!"
+          }
+        }
+      },
+      "block_order": [
+        "h1",
+        "h2",
+        "h3"
+      ]
+    },
+    "gallery": {
+      "type": "gallery",
+      "settings": {
+        "tint": true,
+        "eyebrow": "Our work",
+        "heading": "See the Difference"
+      },
+      "blocks": {
+        "g1": {
+          "type": "photo",
+          "settings": {
+            "asset_image": "pressure-2.jpg"
+          }
+        },
+        "g2": {
+          "type": "photo",
+          "settings": {
+            "asset_image": "pressure-3.jpg"
+          }
+        },
+        "g3": {
+          "type": "photo",
+          "settings": {
+            "asset_image": "service-pressure.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "g1",
+        "g2",
+        "g3"
+      ]
+    },
+    "why_choose": {
+      "type": "benefits",
+      "settings": {
+        "tint": false,
+        "heading": "Why Choose Clean Bins 360 for Pressure Washing?",
+        "columns": "4"
+      },
+      "blocks": {
+        "c1": {
+          "type": "benefit",
+          "settings": {
+            "icon": "home",
+            "title": "Locally Owned & Operated",
+            "text": "Your neighbors, serving your neighborhood."
+          }
+        },
+        "c2": {
+          "type": "benefit",
+          "settings": {
+            "icon": "check",
+            "title": "Safe for Your Surfaces",
+            "text": "Concrete, pavers, and stone surfaces."
+          }
+        },
+        "c3": {
+          "type": "benefit",
+          "settings": {
+            "icon": "clock",
+            "title": "Fast & Dependable",
+            "text": "Fast, friendly, and dependable service."
+          }
+        },
+        "c4": {
+          "type": "benefit",
+          "settings": {
+            "icon": "shield",
+            "title": "Satisfaction Guaranteed",
+            "text": "We make it right."
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ]
+    },
+    "cta": {
+      "type": "cta-band",
+      "settings": {
+        "heading": "Book a Clean, Fresh Look Today",
+        "text": "Whether you're prepping for guests, listing your home, or just tired of looking at dirty concrete, we're ready to help. Call 818-925-BINS (818-925-2467) or send us a message.",
+        "cta_label": "Request a Free Quote",
+        "cta_url": "/pages/contact-us"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "benefits",
+    "process",
+    "gallery",
+    "why_choose",
+    "cta"
+  ]
+}

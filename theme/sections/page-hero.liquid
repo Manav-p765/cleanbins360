@@ -1,0 +1,48 @@
+{%- liquid
+  assign has_img = false
+  if section.settings.image != blank or section.settings.asset_image != blank
+    assign has_img = true
+  endif
+-%}
+<section class="page-hero {% if has_img %}page-hero--image{% elsif section.settings.tint %}page-hero--tint{% endif %}">
+  {%- if has_img -%}
+    <div class="page-hero__media">
+      {%- if section.settings.image != blank -%}
+        <img src="{{ section.settings.image | image_url: width: 2000 }}" alt="{{ section.settings.heading | escape }}" width="2000" height="700">
+      {%- else -%}
+        <img src="{{ section.settings.asset_image | asset_url }}" alt="{{ section.settings.heading | escape }}" width="2000" height="700">
+      {%- endif -%}
+    </div>
+    <div class="page-hero__overlay"></div>
+  {%- endif -%}
+  <div class="container text-center page-hero__content">
+    {%- if section.settings.eyebrow != blank -%}<span class="eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+    <h1>{{ section.settings.heading }}</h1>
+    {%- if section.settings.text != blank -%}<p class="page-hero__text">{{ section.settings.text }}</p>{%- endif -%}
+    {%- if section.settings.cta_label != blank -%}
+      <a class="btn btn--primary" href="{{ section.settings.cta_url }}">{{ section.settings.cta_label }} <span class="arrow">&rarr;</span></a>
+    {%- endif -%}
+    {%- if section.settings.cta2_label != blank -%}
+      <a class="btn {% if has_img %}btn--white{% else %}btn--secondary{% endif %}" href="{{ section.settings.cta2_url }}" style="margin-left:8px">{{ section.settings.cta2_label }}</a>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Page hero",
+  "settings": [
+    { "type": "checkbox", "id": "tint", "label": "Tinted background (when no image)", "default": true },
+    { "type": "image_picker", "id": "image", "label": "Background image" },
+    { "type": "text", "id": "asset_image", "label": "Theme asset image filename (fallback)" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Page title" },
+    { "type": "textarea", "id": "text", "label": "Subtext" },
+    { "type": "text", "id": "cta_label", "label": "Button label" },
+    { "type": "url", "id": "cta_url", "label": "Button URL" },
+    { "type": "text", "id": "cta2_label", "label": "Secondary button label" },
+    { "type": "url", "id": "cta2_url", "label": "Secondary button URL" }
+  ],
+  "presets": [{ "name": "Page hero" }]
+}
+{% endschema %}

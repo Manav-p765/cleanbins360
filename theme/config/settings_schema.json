@@ -1,0 +1,65 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Clean Bins 360",
+    "theme_version": "1.0.0",
+    "theme_author": "Cinebins",
+    "theme_documentation_url": "https://www.cleanbins360.com",
+    "theme_support_url": "https://www.cleanbins360.com/contact-us"
+  },
+  {
+    "name": "Brand",
+    "settings": [
+      { "type": "image_picker", "id": "logo", "label": "Logo" },
+      { "type": "image_picker", "id": "favicon", "label": "Favicon" },
+      { "type": "color", "id": "color_primary", "label": "Primary blue", "default": "#133cd1" },
+      { "type": "color", "id": "color_green", "label": "Accent green", "default": "#78d97e" }
+    ]
+  },
+  {
+    "name": "Email popup",
+    "settings": [
+      { "type": "paragraph", "content": "A popup that offers a discount code in exchange for joining the email list. The visitor is added to Mailchimp and shown the code." },
+      { "type": "checkbox", "id": "popup_enabled", "label": "Show the email popup", "default": false },
+      { "type": "text", "id": "popup_backend", "label": "Backend URL (Vercel)", "info": "Same URL as the signup form, e.g. https://cleanbins360.vercel.app" },
+      { "type": "text", "id": "popup_code", "label": "Discount code to give out", "default": "WELCOME20", "info": "Must match a code you created in the owner dashboard (Promo codes)." },
+      { "type": "text", "id": "popup_heading", "label": "Heading", "default": "Get $20 Off Your First Clean" },
+      { "type": "textarea", "id": "popup_text", "label": "Text", "default": "Join our email list and we’ll send you a $20 off code for your first trash bin cleaning." },
+      { "type": "text", "id": "popup_success_heading", "label": "Success heading", "default": "You’re on the list!" },
+      { "type": "textarea", "id": "popup_success_text", "label": "Success text", "default": "Here’s your code — enter it in the Coupon code box at checkout:" },
+      { "type": "number", "id": "popup_delay", "label": "Show after (seconds)", "default": 8 }
+    ]
+  },
+  {
+    "name": "Contact",
+    "settings": [
+      { "type": "text", "id": "phone", "label": "Phone (display)", "default": "818-925-BINS" },
+      { "type": "text", "id": "phone_link", "label": "Phone (tel link)", "default": "tel:818-925-2467" },
+      { "type": "text", "id": "email", "label": "Email", "default": "hello@cleanbins360.com" }
+    ]
+  },
+  {
+    "name": "Social",
+    "settings": [
+      { "type": "text", "id": "social_facebook", "label": "Facebook URL" },
+      { "type": "text", "id": "social_instagram", "label": "Instagram URL" },
+      { "type": "text", "id": "social_linkedin", "label": "LinkedIn URL" }
+    ]
+  },
+  {
+    "name": "Pricing",
+    "settings": [
+      { "type": "paragraph", "content": "Set plan prices in ONE place. This drives the homepage pricing cards, the signup form, AND the amount charged. Enter numbers only (e.g. 45)." },
+      { "type": "number", "id": "monthly_base", "label": "Monthly — base price (first 2 bins)", "default": 45 },
+      { "type": "number", "id": "monthly_additional", "label": "Monthly — each additional bin", "default": 20 },
+      { "type": "number", "id": "bimonthly_base", "label": "Bi-Monthly — base price (first 2 bins)", "default": 55 },
+      { "type": "number", "id": "bimonthly_additional", "label": "Bi-Monthly — each additional bin", "default": 20 },
+      { "type": "number", "id": "quarterly_base", "label": "Quarterly — base price (first 2 bins)", "default": 65 },
+      { "type": "number", "id": "quarterly_additional", "label": "Quarterly — each additional bin", "default": 20 },
+      { "type": "number", "id": "biannual_base", "label": "Bi-Annual — base price (first 2 bins)", "default": 95 },
+      { "type": "number", "id": "biannual_additional", "label": "Bi-Annual — each additional bin", "default": 30 },
+      { "type": "number", "id": "ondemand_base", "label": "On Demand — base price (first 2 bins)", "default": 125 },
+      { "type": "number", "id": "ondemand_additional", "label": "On Demand — each additional bin", "default": 50 }
+    ]
+  }
+]

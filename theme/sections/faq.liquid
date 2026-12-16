@@ -1,0 +1,43 @@
+<section class="section {% if section.settings.tint %}section--tint{% endif %}">
+  <div class="container" style="max-width:820px">
+    <div class="text-center" style="margin-bottom:var(--head-gap)">
+      {%- if section.settings.eyebrow != blank -%}<span class="eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+      <h2>{{ section.settings.heading }}</h2>
+    </div>
+
+    {%- assign current_group = '' -%}
+    {%- for block in section.blocks -%}
+      {%- if block.settings.group != blank and block.settings.group != current_group -%}
+        <h3 class="faq__group">{{ block.settings.group }}</h3>
+        {%- assign current_group = block.settings.group -%}
+      {%- endif -%}
+      <details class="faq__item" {{ block.shopify_attributes }}>
+        <summary class="faq__q">{{ block.settings.question }}</summary>
+        <div class="faq__a">{{ block.settings.answer }}</div>
+      </details>
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "FAQ",
+  "settings": [
+    { "type": "checkbox", "id": "tint", "label": "Tinted background", "default": false },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Frequently Asked Questions" }
+  ],
+  "blocks": [
+    {
+      "type": "qa",
+      "name": "Q&A",
+      "settings": [
+        { "type": "text", "id": "group", "label": "Group heading (shown when it changes)" },
+        { "type": "text", "id": "question", "label": "Question" },
+        { "type": "textarea", "id": "answer", "label": "Answer" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "FAQ" }]
+}
+{% endschema %}

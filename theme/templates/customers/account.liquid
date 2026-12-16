@@ -1,0 +1,46 @@
+<section class="section">
+  <div class="container" style="max-width:880px">
+    <div class="account-head">
+      <h1>Hi, {{ customer.first_name | default: 'there' }}</h1>
+      <a href="{{ routes.account_logout_url }}" class="btn btn--secondary btn--sm">Log out</a>
+    </div>
+
+    <!-- Subscription dashboard — Stripe data is loaded securely via App Proxy (Step 4/5).
+         NOTE: the backend will use the Shopify-SIGNED logged_in_customer_id, NOT anything passed from here. -->
+    <div id="cb-dashboard" class="card" style="padding:24px;margin-bottom:24px">
+      <p style="margin:0;color:var(--color-text-soft)">Your subscription details will appear here.</p>
+    </div>
+
+    <div class="grid grid--2">
+      <div class="card" style="padding:22px">
+        <h3 style="margin-top:0">Account details</h3>
+        <p style="margin:0">{{ customer.name }}<br>{{ customer.email }}</p>
+        <p style="margin-top:12px"><a href="{{ routes.account_addresses_url }}">Manage addresses</a></p>
+      </div>
+      <div class="card" style="padding:22px">
+        <h3 style="margin-top:0">Need help?</h3>
+        <p style="margin:0">Call <a href="{{ settings.phone_link }}">{{ settings.phone }}</a><br>
+        Email <a href="mailto:{{ settings.email }}">{{ settings.email }}</a></p>
+      </div>
+    </div>
+
+    {%- if customer.orders.size > 0 -%}
+      <h3 style="margin-top:32px">Order history</h3>
+      <div class="card" style="padding:0;overflow:hidden">
+        <table class="rte" style="width:100%;margin:0">
+          <thead><tr><th>Order</th><th>Date</th><th>Total</th><th>Status</th></tr></thead>
+          <tbody>
+            {%- for order in customer.orders -%}
+              <tr>
+                <td><a href="{{ order.customer_url }}">{{ order.name }}</a></td>
+                <td>{{ order.created_at | date: '%b %d, %Y' }}</td>
+                <td>{{ order.total_price | money }}</td>
+                <td>{{ order.financial_status_label }}</td>
+              </tr>
+            {%- endfor -%}
+          </tbody>
+        </table>
+      </div>
+    {%- endif -%}
+  </div>
+</section>

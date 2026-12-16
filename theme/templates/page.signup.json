@@ -1,0 +1,22 @@
+{
+  "sections": {
+    "hero": {
+      "type": "page-hero",
+      "settings": {
+        "tint": true,
+        "eyebrow": "Sign Up",
+        "heading": "Sign Up for Fresh, Clean Bins",
+        "text": "Pick your plan, tell us about your service, and you're set. It takes about 2 minutes."
+      }
+    },
+    "signup": {
+      "type": "signup-flow",
+      "settings": {
+        "stripe_pk": "",
+        "backend_url": "https://cleanbins360.vercel.app",
+        "google_maps_key": ""
+      }
+    }
+  },
+  "order": ["hero", "signup"]
+}

@@ -1,0 +1,22 @@
+{
+  "sections": {
+    "hero": {
+      "type": "page-hero",
+      "settings": {
+        "tint": true,
+        "eyebrow": "Gift Shop",
+        "heading": "The Holiday Gift Shop",
+        "text": "Give a cleaner home, inside and out. Fully prepaid, with no subscription and no automatic renewal."
+      }
+    },
+    "gifts": {
+      "type": "gift-shop",
+      "settings": {
+        "backend_url": "https://cleanbins360.vercel.app",
+        "heading": "Choose a gift package",
+        "subheading": "Two bins are included in every package. Add as many more as you like."
+      }
+    }
+  },
+  "order": ["hero", "gifts"]
+}

@@ -1,0 +1,298 @@
+{
+  "sections": {
+    "hero": {
+      "type": "page-hero",
+      "settings": {
+        "tint": true,
+        "asset_image": "truck.png",
+        "eyebrow": "Residential Trash Bin Cleaning",
+        "heading": "Residential Trash Bin Cleaning in the Conejo Valley",
+        "text": "Trash bins are one of the dirtiest spots around your home. Over time, they become breeding grounds for bacteria, attract pests, and start to smell downright awful. We offer eco-friendly, curbside cleaning that leaves your bins sanitized, deodorized, and looking like new.",
+        "cta_label": "Sign Up",
+        "cta_url": "/pages/signup"
+      }
+    },
+    "pricing": {
+      "type": "pricing-cards",
+      "settings": {
+        "tint": false,
+        "eyebrow": "Plans & pricing",
+        "heading": "Service Plans",
+        "text": "Your first service is charged at sign-up. Future services are billed at the start of each service period.",
+        "included_bins": 2
+      },
+      "blocks": {
+        "p1": {
+          "type": "plan",
+          "settings": {
+            "featured": false,
+            "times": "12x",
+            "times_label": "PER YEAR",
+            "title": "Monthly Service",
+            "plan": "monthly",
+            "payments": "12 Service Minimum",
+            "cta_label": "Sign Up",
+            "cta_url": "/pages/signup",
+            "frequency": "Maximum freshness, all year long."
+          }
+        },
+        "p2": {
+          "type": "plan",
+          "settings": {
+            "featured": false,
+            "times": "6x",
+            "times_label": "PER YEAR",
+            "title": "Every 2 Months Service",
+            "plan": "bimonthly",
+            "payments": "6 Service Minimum",
+            "cta_label": "Sign Up",
+            "cta_url": "/pages/signup",
+            "frequency": "A convenient in-between option."
+          }
+        },
+        "p3": {
+          "type": "plan",
+          "settings": {
+            "featured": true,
+            "badge": "Most Popular",
+            "times": "4x",
+            "times_label": "PER YEAR",
+            "title": "Quarterly Service",
+            "plan": "quarterly",
+            "payments": "4 Service Minimum",
+            "cta_label": "Sign Up",
+            "cta_url": "/pages/signup",
+            "frequency": "Keep your bins consistently clean."
+          }
+        },
+        "p4": {
+          "type": "plan",
+          "settings": {
+            "featured": false,
+            "times": "2x",
+            "times_label": "PER YEAR",
+            "title": "Twice A Year Service",
+            "plan": "biannual",
+            "payments": "2 Service Minimum",
+            "cta_label": "Sign Up",
+            "cta_url": "/pages/signup",
+            "frequency": "Keep it clean, less often."
+          }
+        },
+        "p5": {
+          "type": "plan",
+          "settings": {
+            "featured": false,
+            "times": "1x",
+            "times_label": "ONE TIME",
+            "title": "On Demand Service",
+            "plan": "ondemand",
+            "payments": "No commitment",
+            "cta_label": "Sign Up",
+            "cta_url": "/pages/signup",
+            "frequency": "When you need it, we're here."
+          }
+        },
+        "p6": {
+          "type": "services",
+          "settings": {
+            "title": "More Ways We Can Help",
+            "cta_label": "Inquire Now",
+            "cta_url": "/pages/contact-us",
+            "svc1_label": "Pressure Washing",
+            "svc1_url": "/pages/pressure-washing",
+            "svc1_image": "icon-pressure-washing.jpg",
+            "svc2_label": "Dumpster Rental",
+            "svc2_url": "/pages/dumpster-rentals",
+            "svc2_image": "icon-dumpster-rental.jpg",
+            "svc3_label": "Junk Removal",
+            "svc3_url": "/pages/junk-removal",
+            "svc3_image": "icon-junk-removal.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ]
+    },
+    "why_clean": {
+      "type": "benefits",
+      "settings": {
+        "tint": true,
+        "heading": "Why Clean Your Trash Bins?",
+        "columns": "3"
+      },
+      "blocks": {
+        "b1": {
+          "type": "benefit",
+          "settings": {
+            "icon": "droplet",
+            "title": "Eliminate Odors",
+            "text": "From food waste, diapers, and pet waste."
+          }
+        },
+        "b2": {
+          "type": "benefit",
+          "settings": {
+            "icon": "shield",
+            "title": "Kill Germs & Bacteria",
+            "text": "Up to 99.9% of harmful bacteria like E. coli, Salmonella, and Listeria."
+          }
+        },
+        "b3": {
+          "type": "benefit",
+          "settings": {
+            "icon": "bug",
+            "title": "Keep Pests Away",
+            "text": "Flies, maggots, rodents, and raccoons."
+          }
+        },
+        "b4": {
+          "type": "benefit",
+          "settings": {
+            "icon": "leaf",
+            "title": "Eco-Friendly",
+            "text": "High-pressure, 200°F water with zero harsh chemicals."
+          }
+        },
+        "b5": {
+          "type": "benefit",
+          "settings": {
+            "icon": "truck",
+            "title": "Curbside Convenience",
+            "text": "Cleaning the day after your trash pickup."
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5"
+      ]
+    },
+    "process": {
+      "type": "how-it-works",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Our Trash Bin Cleaning Process"
+      },
+      "blocks": {
+        "h1": {
+          "type": "step",
+          "settings": {
+            "asset_image": "step-curb.jpg",
+            "title": "You Leave Your Bins at the Curb",
+            "text": "Leave your bins out after collection — cleaning occurs on your scheduled service date."
+          }
+        },
+        "h2": {
+          "type": "step",
+          "settings": {
+            "asset_image": "step-clean.jpg",
+            "title": "We Deep Clean & Sanitize",
+            "text": "Our truck-mounted pressurized hot water system removes grime, grease, and bacteria."
+          }
+        },
+        "h3": {
+          "type": "step",
+          "settings": {
+            "asset_image": "step-deodorize.jpg",
+            "title": "We Deodorize & Inspect",
+            "text": "We deodorize, inspect, and return your bins to the curb."
+          }
+        }
+      },
+      "block_order": [
+        "h1",
+        "h2",
+        "h3"
+      ]
+    },
+    "results": {
+      "type": "image-with-text",
+      "settings": {
+        "tint": false,
+        "flip": false,
+        "asset_image": "before-after.jpg",
+        "eyebrow": "The results",
+        "heading": "Sanitized, Deodorized, Looking Like New",
+        "text": "See the difference a professional clean makes. Our high-pressure, 200°F water lifts away grime, kills bacteria, and leaves your bins fresh — no harsh chemicals required.",
+        "cta_label": "",
+        "cta_url": ""
+      }
+    },
+    "why_choose": {
+      "type": "benefits",
+      "settings": {
+        "tint": true,
+        "heading": "Why Choose Clean Bins 360",
+        "columns": "4"
+      },
+      "blocks": {
+        "c1": {
+          "type": "benefit",
+          "settings": {
+            "icon": "home",
+            "title": "Locally Owned & Operated",
+            "text": "Reliable, on-time service."
+          }
+        },
+        "c2": {
+          "type": "benefit",
+          "settings": {
+            "icon": "leaf",
+            "title": "No Harsh Chemicals",
+            "text": "Water and heat only."
+          }
+        },
+        "c3": {
+          "type": "benefit",
+          "settings": {
+            "icon": "clock",
+            "title": "Contactless Service",
+            "text": "No need to be home."
+          }
+        },
+        "c4": {
+          "type": "benefit",
+          "settings": {
+            "icon": "check",
+            "title": "100% Satisfaction",
+            "text": "Guaranteed."
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ]
+    },
+    "cta": {
+      "type": "cta-band",
+      "settings": {
+        "heading": "Ready for Fresh, Clean Bins?",
+        "text": "Sign up online in minutes, or call 818-925-BINS (818-925-2467).",
+        "cta_label": "Sign Up",
+        "cta_url": "/pages/signup"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "pricing",
+    "why_clean",
+    "process",
+    "results",
+    "why_choose",
+    "cta"
+  ]
+}

@@ -1,0 +1,75 @@
+<header class="site-header">
+  <div class="container site-header__inner">
+    <nav class="site-nav site-nav--left" aria-label="Primary">
+      <a href="{{ routes.root_url }}">Home</a>
+      <div class="nav-item nav-item--dropdown">
+        <button class="nav-item__toggle" aria-haspopup="true" aria-expanded="false">Services &amp; Pricing <span class="caret" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2.5 4.75 6 8.25l3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+        <div class="dropdown">
+          <a href="/pages/residential-trash-bin-cleaning">Residential Trash Bin Cleaning</a>
+          <a class="dropdown__head" href="/pages/other-services">Other Services</a>
+          <a class="dropdown__sub" href="/pages/pressure-washing">Pressure Washing</a>
+          <a class="dropdown__sub" href="/pages/dumpster-rentals">Dumpster Rental</a>
+          <a class="dropdown__sub" href="/pages/junk-removal">Junk Removal</a>
+        </div>
+      </div>
+      <a href="/pages/gift-shop">Gift Shop</a>
+    </nav>
+
+    <a href="{{ routes.root_url }}" class="site-header__logo">
+      {%- if settings.logo != blank -%}
+        <img src="{{ settings.logo | image_url: width: 260 }}" alt="{{ shop.name }}" width="130" height="48">
+      {%- else -%}
+        <img src="{{ 'logo.png' | asset_url }}" alt="{{ shop.name }}" width="130" height="48">
+      {%- endif -%}
+    </a>
+
+    <div class="site-header__right">
+      <nav class="site-nav site-nav--right" aria-label="Secondary">
+        <a href="/pages/faq">FAQ</a>
+        <a href="/pages/contact-us">Contact Us</a>
+        <a href="/pages/account">My Account</a>
+      </nav>
+      <a class="btn btn--primary btn--sm" href="{{ section.settings.signup_url | default: '/pages/signup' }}">
+        {{ section.settings.signup_label }} <span class="arrow">&rarr;</span>
+      </a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false">&#9776;</button>
+    </div>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Mobile">
+    <a href="{{ routes.root_url }}">Home</a>
+    <a href="/pages/gift-shop">Gift Shop</a>
+    <span class="mobile-nav__label">Services &amp; Pricing</span>
+    <a class="mobile-nav__sub" href="/pages/residential-trash-bin-cleaning">Residential Trash Bin Cleaning</a>
+    <a class="mobile-nav__sub" href="/pages/other-services">Other Services</a>
+    <a class="mobile-nav__sub mobile-nav__sub2" href="/pages/pressure-washing">Pressure Washing</a>
+    <a class="mobile-nav__sub mobile-nav__sub2" href="/pages/dumpster-rentals">Dumpster Rental</a>
+    <a class="mobile-nav__sub mobile-nav__sub2" href="/pages/junk-removal">Junk Removal</a>
+    <a href="/pages/faq">FAQ</a>
+    <a href="/pages/contact-us">Contact Us</a>
+    <a href="/pages/account">My Account</a>
+    {%- if settings.phone != blank -%}<a href="{{ settings.phone_link }}">Call {{ settings.phone }}</a>{%- endif -%}
+  </nav>
+</header>
+
+<style>
+  .dropdown .dropdown__sub{padding-left:30px;font-size:.95em}
+  /* Seasonal: the Gift Shop link is hardcoded here rather than added to a Shopify menu,
+     because menus are shared by every theme and would have shown on the live site before
+     this page was approved. Swap it for a proper menu item when the season ends.
+     It carries NO styles of its own on purpose. A green "new" dot used to sit on
+     .nav-gift::after, which is the very pseudo-element .site-nav a::after uses for the
+     blue underline that slides in on hover -- so Gift Shop was the one link in the bar
+     that did not underline. Nothing here now, so it inherits every nav state exactly. */
+  .mobile-nav .mobile-nav__sub2{padding-left:2.4em}
+</style>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    { "type": "url", "id": "signup_url", "label": "Sign Up button URL" },
+    { "type": "text", "id": "signup_label", "label": "Sign Up button label", "default": "Sign Up" }
+  ]
+}
+{% endschema %}

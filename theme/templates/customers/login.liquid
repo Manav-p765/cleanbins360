@@ -1,0 +1,31 @@
+<section class="section">
+  <div class="container auth-card">
+    <h1 class="text-center">Log in</h1>
+
+    <div id="login-view">
+      {%- form 'customer_login', novalidate: 'novalidate' -%}
+        {%- if form.errors -%}<p class="form-error">{{ form.errors | default_errors }}</p>{%- endif -%}
+        <div class="field"><label>Email</label><input type="email" name="customer[email]" autocomplete="email" required></div>
+        <div class="field"><label>Password</label><input type="password" name="customer[password]" autocomplete="current-password" required></div>
+        <button type="submit" class="btn btn--primary" style="width:100%;justify-content:center">Log in</button>
+      {%- endform -%}
+      <p class="text-center" style="margin-top:14px">
+        <a href="#" onclick="document.getElementById('login-view').style.display='none';document.getElementById('recover-view').style.display='block';return false;">Forgot your password?</a>
+      </p>
+      <p class="text-center auth-alt">New customer? <a href="{{ routes.account_register_url }}">Create an account</a></p>
+    </div>
+
+    <div id="recover-view" style="display:none">
+      <h2 class="text-center" style="font-size:1.3rem">Reset your password</h2>
+      <p class="text-center" style="color:var(--color-text-soft)">We'll email you a reset link.</p>
+      {%- form 'recover_customer_password' -%}
+        {%- if form.posted_successfully? -%}<p class="form-success">We've sent you an email with a link to reset your password.</p>{%- endif -%}
+        <div class="field"><label>Email</label><input type="email" name="email" required></div>
+        <button type="submit" class="btn btn--primary" style="width:100%;justify-content:center">Send reset link</button>
+      {%- endform -%}
+      <p class="text-center" style="margin-top:14px">
+        <a href="#" onclick="document.getElementById('recover-view').style.display='none';document.getElementById('login-view').style.display='block';return false;">&larr; Back to log in</a>
+      </p>
+    </div>
+  </div>
+</section>

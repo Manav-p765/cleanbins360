@@ -1,0 +1,26 @@
+{
+  "current": {
+    "color_primary": "#133cd1",
+    "color_green": "#78d97e",
+    "phone": "818-925-BINS",
+    "phone_link": "tel:818-925-2467",
+    "email": "hello@cleanbins360.com",
+    "monthly_base": 45,
+    "quarterly_base": 65,
+    "additional_bin": 20,
+    "ondemand_base": 139,
+    "ondemand_additional": 30,
+    "monthly_additional": 15,
+    "bimonthly_base": 55,
+    "bimonthly_additional": 15,
+    "quarterly_additional": 15,
+    "biannual_base": 119,
+    "biannual_additional": 15
+  },
+  "presets": {
+    "Clean Bins 360": {
+      "color_primary": "#133cd1",
+      "color_green": "#78d97e"
+    }
+  }
+}

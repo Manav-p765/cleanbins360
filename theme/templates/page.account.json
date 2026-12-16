@@ -1,0 +1,9 @@
+{
+  "sections": {
+    "access": {
+      "type": "account-access",
+      "settings": { "backend_url": "https://cleanbins360.vercel.app" }
+    }
+  },
+  "order": ["access"]
+}

@@ -1,0 +1,102 @@
+{
+  "sections": {
+    "hero": {
+      "type": "page-hero",
+      "settings": {
+        "tint": true,
+        "asset_image": "hero-2.jpg",
+        "eyebrow": "About Us",
+        "heading": "Locally Owned.<br>Obsessively Clean.",
+        "text": "Clean Bins 360 keeps Southern California's neighborhoods fresher, healthier, and odor-free — one bin at a time.",
+        "cta_label": "Sign Up",
+        "cta_url": "/pages/signup"
+      }
+    },
+    "story": {
+      "type": "image-with-text",
+      "settings": {
+        "tint": false,
+        "flip": false,
+        "asset_image": "truck.png",
+        "eyebrow": "Our story",
+        "heading": "Your Neighborhood Bin-Cleaning Service",
+        "text": "Clean Bins 360 is a locally owned and operated service proudly serving Westlake Village, Agoura Hills, Oak Park, Thousand Oaks and Newbury Park. We go beyond trash bin cleaning to keep your whole property looking its best — with pressure washing, junk removal, and dumpster rentals.",
+        "cta_label": "",
+        "cta_url": ""
+      }
+    },
+    "different": {
+      "type": "benefits",
+      "settings": {
+        "tint": true,
+        "heading": "How We're Different",
+        "columns": "4"
+      },
+      "blocks": {
+        "d1": {
+          "type": "benefit",
+          "settings": {
+            "icon": "leaf",
+            "title": "Eco-Friendly by Design",
+            "text": "200°F water, zero harsh chemicals — safe for kids, pets, and the planet."
+          }
+        },
+        "d2": {
+          "type": "benefit",
+          "settings": {
+            "icon": "truck",
+            "title": "Truck-Mounted System",
+            "text": "Professional-grade equipment that cleans, sanitizes, and deodorizes at your curb."
+          }
+        },
+        "d3": {
+          "type": "benefit",
+          "settings": {
+            "icon": "clock",
+            "title": "Contactless & Convenient",
+            "text": "Just leave your bins out — you never need to be home."
+          }
+        },
+        "d4": {
+          "type": "benefit",
+          "settings": {
+            "icon": "home",
+            "title": "Local & Reliable",
+            "text": "We live and work in the communities we serve."
+          }
+        }
+      },
+      "block_order": [
+        "d1",
+        "d2",
+        "d3",
+        "d4"
+      ]
+    },
+    "promise": {
+      "type": "value-prop",
+      "settings": {
+        "tint": false,
+        "eyebrow": "Our promise",
+        "heading": "100% Satisfaction, Guaranteed",
+        "text": "If you're not happy, we'll make it right."
+      }
+    },
+    "cta": {
+      "type": "cta-band",
+      "settings": {
+        "heading": "Ready for Fresh, Clean Bins?",
+        "text": "Sign up online in minutes, or call 818-925-BINS (818-925-2467).",
+        "cta_label": "Sign Up",
+        "cta_url": "/pages/signup"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "story",
+    "different",
+    "promise",
+    "cta"
+  ]
+}

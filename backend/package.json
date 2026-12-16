@@ -1,0 +1,8 @@
+{
+  "name": "cleanbins360-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Thin Stripe backend for Clean Bins 360 signup (subscriptions + anchor billing).",
+  "engines": { "node": ">=18" }
+}

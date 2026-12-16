@@ -1,0 +1,311 @@
+{%- comment -%}
+  Rotating gift-shop banner: several slides the office edits as theme blocks.
+
+  Built self-contained -- its own markup, styles and script, all namespaced gb-* and
+  [data-gb-carousel] -- so it cannot collide with the hero rotator already in theme.js.
+
+  An auto-rotating banner is an accessibility trap, so the WAI carousel rules are followed
+  rather than approximated: a real pause control, rotation stops on hover AND on keyboard
+  focus, auto-rotation never starts under prefers-reduced-motion, and the live region is
+  announced only while rotation is paused -- announcing every automatic change would talk
+  over a screen reader user continuously.
+{%- endcomment -%}
+
+{%- assign slides = section.blocks -%}
+{%- if slides.size > 0 -%}
+<section class="gb" data-gb-carousel
+         data-autoplay="{{ section.settings.autoplay }}"
+         data-interval="{{ section.settings.interval | times: 1000 }}"
+         role="region" aria-roledescription="carousel"
+         aria-label="{{ section.settings.aria_label | default: 'Gift shop offers' }}">
+
+  <div class="gb__track" data-gb-track tabindex="0" aria-live="off" data-gb-live>
+    {%- for block in slides -%}
+      <div class="gb__slide gb__slide--{{ block.settings.tone }}" data-gb-slide
+           role="group" aria-roledescription="slide"
+           aria-label="{{ forloop.index }} of {{ slides.size }}" {{ block.shopify_attributes }}>
+        <div class="container gb__inner">
+          <div class="gb__copy">
+            {%- if block.settings.eyebrow != blank -%}
+              <p class="gb__eyebrow">{{ block.settings.eyebrow }}</p>
+            {%- endif -%}
+            <h2 class="gb__h">{{ block.settings.heading }}</h2>
+            {%- if block.settings.text != blank -%}
+              <p class="gb__text">{{ block.settings.text }}</p>
+            {%- endif -%}
+            <div class="gb__actions">
+              {%- if block.settings.cta_label != blank -%}
+                <a class="btn gb__cta" href="{{ block.settings.cta_url | default: '/pages/gift-shop' }}">
+                  {{ block.settings.cta_label }} <span class="gb__arrow" aria-hidden="true">&rarr;</span>
+                </a>
+              {%- endif -%}
+              {%- if block.settings.price_note != blank -%}
+                <span class="gb__price">{{ block.settings.price_note }}</span>
+              {%- endif -%}
+            </div>
+            {%- if block.settings.note != blank -%}
+              <p class="gb__note">{{ block.settings.note }}</p>
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+    {%- endfor -%}
+  </div>
+
+  {%- if slides.size > 1 -%}
+    <button type="button" class="gb__nav gb__nav--prev" data-gb-prev aria-label="Previous offer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button type="button" class="gb__nav gb__nav--next" data-gb-next aria-label="Next offer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+
+    <div class="gb__bar">
+      <div class="gb__dots" role="tablist" aria-label="Choose an offer" data-gb-dots>
+        {%- for block in slides -%}
+          <button type="button" class="gb__dot" role="tab" data-gb-dot="{{ forloop.index0 }}"
+                  aria-label="Offer {{ forloop.index }} of {{ slides.size }}"
+                  aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"></button>
+        {%- endfor -%}
+      </div>
+      {%- if section.settings.autoplay -%}
+        <button type="button" class="gb__pause" data-gb-pause aria-label="Pause the rotating offers">
+          <svg class="gb__ico-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="7" y="5" width="3.6" height="14" rx="1"/><rect x="13.4" y="5" width="3.6" height="14" rx="1"/></svg>
+          <svg class="gb__ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false" hidden><path d="M8 5.5v13l11-6.5z"/></svg>
+        </button>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</section>
+
+<style>
+  .gb { position: relative; overflow: hidden; }
+  .gb__track {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+    scrollbar-width: none; -ms-overflow-style: none;
+  }
+  .gb__track::-webkit-scrollbar { display: none; }
+  .gb__track:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+  .gb__slide {
+    flex: 0 0 100%; scroll-snap-align: start;
+    padding: clamp(34px, 6vw, 58px) 0 clamp(54px, 7vw, 76px);  /* room for the dot bar */
+  }
+  .gb__inner { display: flex; align-items: center; }
+  .gb__copy { flex: 1 1 auto; min-width: 0; }
+
+  /* Three tones so consecutive slides read as different offers, all from the brand palette. */
+  .gb__slide--blue  { background: linear-gradient(135deg, var(--color-blue, #133cd1), var(--color-blue-dark, #0f2fa6)); }
+  .gb__slide--night { background: linear-gradient(135deg, #0a1b43, #15306d); }
+  .gb__slide--light { background: linear-gradient(135deg, var(--color-tint, #f0f7ff), var(--color-tint-2, #e1f2ff)); }
+
+  .gb__slide--blue, .gb__slide--night { color: #fff; }
+  .gb__slide--blue .gb__h, .gb__slide--night .gb__h { color: #fff; }
+  .gb__slide--blue .gb__eyebrow, .gb__slide--night .gb__eyebrow { color: var(--color-sky, #a0ddff); }
+  .gb__slide--blue .gb__text, .gb__slide--night .gb__text { color: #eaf2ff; }
+  .gb__slide--blue .gb__note, .gb__slide--night .gb__note { color: #c9dcff; }
+  .gb__slide--blue .gb__price, .gb__slide--night .gb__price { color: #fff; }
+  .gb__slide--blue .gb__cta, .gb__slide--night .gb__cta { background: #fff; color: var(--color-blue, #133cd1); }
+
+  /* the light slide keeps dark text on a pale ground -- well past 4.5:1 either way */
+  .gb__slide--light { color: var(--color-text, #1a1a1a); }
+  .gb__slide--light .gb__eyebrow { color: var(--color-blue, #133cd1); }
+  .gb__slide--light .gb__text { color: var(--color-text-soft, #555); }
+  .gb__slide--light .gb__note { color: #5a6577; }
+  .gb__slide--light .gb__price, .gb__slide--light .gb__h { color: var(--color-text, #1a1a1a); }
+
+  .gb__eyebrow { margin: 0 0 8px; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .gb__h { margin: 0 0 10px; font-size: clamp(1.5rem, 3.4vw, 2.1rem); line-height: 1.2; text-wrap: balance; }
+  .gb__text { margin: 0 0 20px; font-size: 1.02rem; line-height: 1.6; max-width: 52ch; }
+  .gb__actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .gb__cta { min-height: 48px; display: inline-flex; align-items: center; }
+  .gb__arrow { display: inline-block; margin-left: 4px; transition: transform .18s ease; }
+  .gb__cta:hover .gb__arrow { transform: translateX(3px); }
+  .gb__price { font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+  .gb__note { margin: 14px 0 0; font-size: .84rem; }
+
+  /* 44px controls, per the touch-target minimum -- not decorative chevrons */
+  .gb__nav {
+    position: absolute; top: calc(50% - 14px); transform: translateY(-50%);
+    width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer;
+    background: rgba(10,22,50,.38); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .gb__nav svg { width: 22px; height: 22px; }
+  .gb__nav:hover { background: rgba(10,22,50,.6); }
+  .gb__nav:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .gb__nav--prev { left: 10px; }
+  .gb__nav--next { right: 10px; }
+
+  .gb__bar {
+    position: absolute; left: 0; right: 0; bottom: 16px;
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+  }
+  .gb__dots { display: flex; align-items: center; gap: 6px; }
+  .gb__dot {
+    width: 32px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .gb__dot::before {
+    content: ""; display: block; width: 22px; height: 5px; border-radius: 999px;
+    background: rgba(255,255,255,.45); transition: background .2s ease, width .2s ease;
+  }
+  .gb__dot[aria-selected="true"]::before { background: #fff; width: 30px; }
+  .gb__dot:focus-visible { outline: 3px solid #fff; outline-offset: 1px; border-radius: 6px; }
+
+  .gb__pause {
+    width: 32px; height: 32px; border-radius: 50%; border: 0; cursor: pointer;
+    background: rgba(255,255,255,.22); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .gb__pause svg { width: 15px; height: 15px; }
+  .gb__pause:hover { background: rgba(255,255,255,.38); }
+  .gb__pause:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+  /* a pale slide needs dark controls or they vanish into it */
+  .gb:has(.gb__slide--light) .gb__bar { mix-blend-mode: normal; }
+  .gb__bar--on-light .gb__dot::before { background: rgba(19,60,209,.3); }
+  .gb__bar--on-light .gb__dot[aria-selected="true"]::before { background: var(--color-blue, #133cd1); }
+  .gb__bar--on-light .gb__pause { background: rgba(19,60,209,.14); color: var(--color-blue, #133cd1); }
+  .gb__bar--on-light .gb__dot:focus-visible,
+  .gb__bar--on-light .gb__pause:focus-visible { outline-color: var(--color-blue, #133cd1); }
+
+  @media (max-width: 749px) {
+    .gb__nav { display: none; }              /* swipe is the gesture here; dots remain */
+    .gb__cta { width: 100%; justify-content: center; }
+    .gb__slide { padding-bottom: 62px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gb__arrow, .gb__dot::before { transition: none; }
+    .gb__cta:hover .gb__arrow { transform: none; }
+  }
+</style>
+
+<script>
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll('[data-gb-carousel]').forEach(function (root) {
+    var track = root.querySelector('[data-gb-track]');
+    var slides = Array.prototype.slice.call(root.querySelectorAll('[data-gb-slide]'));
+    if (!track || slides.length < 2) return;
+
+    var dots = Array.prototype.slice.call(root.querySelectorAll('[data-gb-dot]'));
+    var bar = root.querySelector('.gb__bar');
+    var pauseBtn = root.querySelector('[data-gb-pause]');
+    var live = root.querySelector('[data-gb-live]');
+    var interval = Math.max(3000, parseInt(root.getAttribute('data-interval'), 10) || 6000);
+    // Auto-rotation never starts when the visitor has asked for less motion.
+    var wantsAuto = root.getAttribute('data-autoplay') === 'true' && !reduce;
+    var timer = null, index = 0, paused = false;
+
+    function goTo(i, smooth) {
+      index = (i + slides.length) % slides.length;
+      track.scrollTo({ left: slides[index].offsetLeft - track.offsetLeft, behavior: (smooth && !reduce) ? 'smooth' : 'auto' });
+      paint();
+    }
+    function paint() {
+      dots.forEach(function (d, n) { d.setAttribute('aria-selected', n === index ? 'true' : 'false'); });
+      // controls flip to dark on a pale slide, or they disappear into it
+      if (bar) bar.classList.toggle('gb__bar--on-light', slides[index].classList.contains('gb__slide--light'));
+    }
+    function start() {
+      if (!wantsAuto || timer || paused) return;
+      timer = setInterval(function () { goTo(index + 1, true); }, interval);
+      if (live) live.setAttribute('aria-live', 'off');   // do not narrate automatic changes
+    }
+    function stop(announce) {
+      if (timer) { clearInterval(timer); timer = null; }
+      if (live && announce) live.setAttribute('aria-live', 'polite');
+    }
+
+    dots.forEach(function (d) {
+      d.addEventListener('click', function () { goTo(parseInt(d.getAttribute('data-gb-dot'), 10), true); });
+    });
+    var prev = root.querySelector('[data-gb-prev]'), next = root.querySelector('[data-gb-next]');
+    if (prev) prev.addEventListener('click', function () { goTo(index - 1, true); });
+    if (next) next.addEventListener('click', function () { goTo(index + 1, true); });
+
+    // Arrow keys work once the strip itself has focus.
+    track.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(index - 1, true); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); goTo(index + 1, true); }
+    });
+
+    // Swiping or scrolling the strip by hand wins over whatever the timer wanted.
+    var settle;
+    track.addEventListener('scroll', function () {
+      clearTimeout(settle);
+      settle = setTimeout(function () {
+        var mid = track.scrollLeft + track.clientWidth / 2;
+        var best = 0, bestD = Infinity;
+        slides.forEach(function (s, n) {
+          var c = (s.offsetLeft - track.offsetLeft) + s.clientWidth / 2;
+          var d = Math.abs(c - mid);
+          if (d < bestD) { bestD = d; best = n; }
+        });
+        index = best; paint();
+      }, 90);
+    }, { passive: true });
+
+    // Stops for a pointer AND for the keyboard: a sighted keyboard user reading a slide must
+    // not have it slide away under them.
+    root.addEventListener('mouseenter', function () { stop(false); });
+    root.addEventListener('mouseleave', function () { start(); });
+    root.addEventListener('focusin', function () { stop(true); });
+    root.addEventListener('focusout', function (e) {
+      if (!root.contains(e.relatedTarget)) { if (live) live.setAttribute('aria-live', 'off'); start(); }
+    });
+
+    if (pauseBtn) {
+      var ip = pauseBtn.querySelector('.gb__ico-pause'), ipl = pauseBtn.querySelector('.gb__ico-play');
+      pauseBtn.addEventListener('click', function () {
+        paused = !paused;
+        if (paused) { stop(true); } else { start(); }
+        if (ip) ip.hidden = paused;
+        if (ipl) ipl.hidden = !paused;
+        pauseBtn.setAttribute('aria-label', paused ? 'Play the rotating offers' : 'Pause the rotating offers');
+      });
+      // With motion turned down there is nothing to pause, so do not offer a dead control.
+      if (!wantsAuto) pauseBtn.hidden = true;
+    }
+
+    paint();
+    start();
+  });
+})();
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Gift shop carousel",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "checkbox", "id": "autoplay", "label": "Rotate automatically", "default": true },
+    { "type": "range", "id": "interval", "label": "Seconds per slide", "min": 4, "max": 12, "step": 1, "default": 6 },
+    { "type": "text", "id": "aria_label", "label": "Description for screen readers", "default": "Gift shop offers" }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        { "type": "select", "id": "tone", "label": "Colour", "default": "blue",
+          "options": [
+            { "value": "blue", "label": "Brand blue" },
+            { "value": "night", "label": "Deep navy" },
+            { "value": "light", "label": "Pale blue" }
+          ] },
+        { "type": "text", "id": "eyebrow", "label": "Small label above the heading" },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Give the gift of clean." },
+        { "type": "textarea", "id": "text", "label": "Text" },
+        { "type": "text", "id": "cta_label", "label": "Button label", "default": "Shop gift packages" },
+        { "type": "url", "id": "cta_url", "label": "Button link" },
+        { "type": "text", "id": "price_note", "label": "Price note beside the button" },
+        { "type": "text", "id": "note", "label": "Small print" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Gift shop carousel", "blocks": [{ "type": "slide" }, { "type": "slide" }, { "type": "slide" }] }]
+}
+{% endschema %}

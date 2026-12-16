@@ -1,0 +1,102 @@
+{
+  "sections": {
+    "hero": {
+      "type": "page-hero",
+      "settings": {
+        "tint": true,
+        "eyebrow": "FAQ",
+        "heading": "Your Local Curb Appeal & Cleanout Experts",
+        "text": "Still have questions? We're happy to help — reach out any time through our contact page.",
+        "cta_label": "Contact Us",
+        "cta_url": "/pages/contact-us"
+      }
+    },
+    "faq": {
+      "type": "faq",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Frequently Asked Questions"
+      },
+      "blocks": {
+        "q1": {
+          "type": "qa",
+          "settings": {
+            "group": "Trash Bin Cleaning",
+            "question": "When will you clean my bins?",
+            "answer": "Cleaning is scheduled for the day after your trash collection day. Leave your bins empty curbside or visible from the street."
+          }
+        },
+        "q2": {
+          "type": "qa",
+          "settings": {
+            "group": "Trash Bin Cleaning",
+            "question": "How often should I have my trash bins cleaned?",
+            "answer": "Most customers choose quarterly or monthly to prevent odors, bacteria buildup, and pests. On-demand cleaning is available without commitment."
+          }
+        },
+        "q3": {
+          "type": "qa",
+          "settings": {
+            "group": "Trash Bin Cleaning",
+            "question": "Do I need to be home for bin cleaning?",
+            "answer": "No. Just leave your bins empty curbside or visible from the street."
+          }
+        },
+        "q4": {
+          "type": "qa",
+          "settings": {
+            "group": "Trash Bin Cleaning",
+            "question": "What do you use to clean the bins?",
+            "answer": "High-pressure, 200°F water with no harsh chemicals. It's environmentally friendly, safe for kids and pets, and kills up to 99.9% of bacteria."
+          }
+        },
+        "q5": {
+          "type": "qa",
+          "settings": {
+            "group": "Pressure Washing",
+            "question": "What types of surfaces do you pressure wash?",
+            "answer": "Hard surfaces such as sidewalks, walkways, driveways, and pavers."
+          }
+        },
+        "q6": {
+          "type": "qa",
+          "settings": {
+            "group": "Pressure Washing",
+            "question": "Will pressure washing damage my concrete or pavers?",
+            "answer": "No. We use the correct pressure level and equipment to clean safely without etching or harming your surfaces."
+          }
+        },
+        "q7": {
+          "type": "qa",
+          "settings": {
+            "group": "Junk Removal",
+            "question": "What kinds of items do you remove?",
+            "answer": "Furniture, appliances, yard debris, electronics, garage clutter, and most non-hazardous items."
+          }
+        },
+        "q8": {
+          "type": "qa",
+          "settings": {
+            "group": "Dumpster Rental",
+            "question": "Are there items I can't throw in the dumpster?",
+            "answer": "Yes — hazardous materials like paint, chemicals, batteries, electronics, and asbestos are not allowed."
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7",
+        "q8"
+      ]
+    }
+  },
+  "order": [
+    "hero",
+    "faq"
+  ]
+}

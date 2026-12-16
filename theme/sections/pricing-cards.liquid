@@ -1,0 +1,171 @@
+<section class="section {% if section.settings.tint %}section--tint{% endif %}">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:var(--head-gap)">
+      {%- if section.settings.eyebrow != blank -%}<span class="eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+      <h2>{{ section.settings.heading }}</h2>
+      {%- if section.settings.text != blank -%}<p style="max-width:720px;margin:0 auto">{{ section.settings.text }}</p>{%- endif -%}
+    </div>
+
+    <div class="plan-grid">
+      {%- assign inc_bins = section.settings.included_bins | default: 2 -%}
+      {%- for block in section.blocks -%}
+
+        {%- if block.type == 'services' -%}
+          <div class="card plan-card plan-card--services" {{ block.shopify_attributes }}>
+            <h3>{{ block.settings.title }}</h3>
+            <ul class="plan-services">
+              {%- for i in (1..3) -%}
+                {%- liquid
+                  case i
+                    when 1
+                      assign s_label = block.settings.svc1_label
+                      assign s_url = block.settings.svc1_url
+                      assign s_img = block.settings.svc1_image
+                    when 2
+                      assign s_label = block.settings.svc2_label
+                      assign s_url = block.settings.svc2_url
+                      assign s_img = block.settings.svc2_image
+                    when 3
+                      assign s_label = block.settings.svc3_label
+                      assign s_url = block.settings.svc3_url
+                      assign s_img = block.settings.svc3_image
+                  endcase
+                -%}
+                {%- if s_label != blank -%}
+                  <li>
+                    <a href="{{ s_url }}">
+                      {%- if s_img != blank -%}
+                        <span class="plan-services__icon"><img src="{{ s_img | asset_url }}" alt="" width="52" height="52" loading="lazy"></span>
+                      {%- endif -%}
+                      <span class="plan-services__label">{{ s_label }}</span>
+                      <span class="plan-services__arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+                  </li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+            <a class="btn btn--secondary" href="{{ block.settings.cta_url }}">
+              {{ block.settings.cta_label }} <span class="arrow">&rarr;</span>
+            </a>
+          </div>
+
+        {%- else -%}
+          {%- liquid
+            assign card_price = block.settings.price
+            assign card_add = block.settings.price_note
+            case block.settings.plan
+              when 'monthly'
+                assign card_price = settings.monthly_base | default: 45 | prepend: '$'
+                assign card_add = settings.monthly_additional | default: 15
+              when 'bimonthly'
+                assign card_price = settings.bimonthly_base | default: 55 | prepend: '$'
+                assign card_add = settings.bimonthly_additional | default: 15
+              when 'quarterly'
+                assign card_price = settings.quarterly_base | default: 65 | prepend: '$'
+                assign card_add = settings.quarterly_additional | default: 15
+              when 'biannual'
+                assign card_price = settings.biannual_base | default: 115 | prepend: '$'
+                assign card_add = settings.biannual_additional | default: 15
+              when 'ondemand'
+                assign card_price = settings.ondemand_base | default: 139 | prepend: '$'
+                assign card_add = settings.ondemand_additional | default: 30
+            endcase
+          -%}
+          <div class="card plan-card {% if block.settings.featured %}plan-card--featured{% endif %}" {{ block.shopify_attributes }}>
+            {%- if block.settings.badge != blank -%}<span class="plan-card__badge">{{ block.settings.badge }}</span>{%- endif -%}
+
+            {%- if block.settings.times != blank -%}
+              <div class="plan-card__freq" aria-hidden="true">
+                <span class="plan-card__freq-num">{{ block.settings.times }}</span>
+                <span class="plan-card__freq-label">{{ block.settings.times_label }}</span>
+              </div>
+              <span class="visually-hidden">{{ block.settings.times }} {{ block.settings.times_label | downcase }}</span>
+            {%- endif -%}
+
+            <h3>{{ block.settings.title }}</h3>
+            {%- if block.settings.frequency != blank -%}
+              <p class="plan-card__tagline">{{ block.settings.frequency }}</p>
+            {%- endif -%}
+            <div class="plan-card__price">{{ card_price }}</div>
+            <p class="plan-card__includes">Includes {{ inc_bins }} Bins</p>
+            {%- if block.settings.plan == 'none' -%}
+              <p class="plan-card__addl">{{ card_add }}</p>
+            {%- else -%}
+              <p class="plan-card__addl">+${{ card_add }} Each Additional Bin</p>
+            {%- endif -%}
+            {%- if block.settings.payments != blank -%}
+              <p class="plan-card__payments">{{ block.settings.payments }}</p>
+            {%- endif -%}
+
+            <a class="btn {% if block.settings.featured %}btn--primary{% else %}btn--secondary{% endif %}" href="{{ block.settings.cta_url }}">
+              {{ block.settings.cta_label }} <span class="arrow">&rarr;</span>
+            </a>
+          </div>
+        {%- endif -%}
+
+      {%- endfor -%}
+    </div>
+
+    {%- if section.settings.footer_note != blank -%}
+      <p class="text-center" style="margin:28px auto 0;max-width:640px;color:#5a6577;font-size:.98rem;font-style:italic">{{ section.settings.footer_note }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Pricing cards",
+  "settings": [
+    { "type": "checkbox", "id": "tint", "label": "Tinted background", "default": false },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Plans & pricing" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Plans & Pricing" },
+    { "type": "textarea", "id": "text", "label": "Text" },
+    { "type": "number", "id": "included_bins", "label": "Bins included in the base price", "default": 2 },
+    { "type": "text", "id": "footer_note", "label": "Note below the cards", "default": "Custom cleaning plans available upon request" }
+  ],
+  "blocks": [
+    {
+      "type": "plan",
+      "name": "Plan",
+      "settings": [
+        { "type": "checkbox", "id": "featured", "label": "Featured (Most Popular)", "default": false, "info": "The featured plan moves to the top on mobile." },
+        { "type": "text", "id": "badge", "label": "Badge (e.g. Most Popular)" },
+        { "type": "text", "id": "times", "label": "Circle — big text", "default": "4x", "info": "Shown in the blue circle, e.g. 12x, 6x, 4x, 2x, 1x" },
+        { "type": "text", "id": "times_label", "label": "Circle — small text", "default": "PER YEAR" },
+        { "type": "text", "id": "title", "label": "Plan name", "default": "Quarterly Service" },
+        { "type": "text", "id": "frequency", "label": "Tagline (optional)" },
+        { "type": "select", "id": "plan", "label": "Auto-price from Pricing settings", "info": "Pulls the price and additional-bin price from Theme settings → Pricing. Choose Manual to type them below.", "options": [ { "value": "none", "label": "Manual" }, { "value": "monthly", "label": "Monthly" }, { "value": "bimonthly", "label": "Every 2 Months" }, { "value": "quarterly", "label": "Quarterly" }, { "value": "biannual", "label": "Twice a Year" }, { "value": "ondemand", "label": "On Demand" } ], "default": "none" },
+        { "type": "text", "id": "price", "label": "Price (manual only)", "default": "$65" },
+        { "type": "text", "id": "price_note", "label": "Additional-bin line (manual only)", "default": "+$15 Each Additional Bin" },
+        { "type": "text", "id": "payments", "label": "Minimum line", "default": "4 service minimum" },
+        { "type": "text", "id": "cta_label", "label": "Button label", "default": "Sign Up" },
+        { "type": "url", "id": "cta_url", "label": "Button URL" }
+      ]
+    },
+    {
+      "type": "services",
+      "name": "More ways we can help",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Heading", "default": "More Ways We Can Help" },
+        { "type": "header", "content": "Service 1" },
+        { "type": "text", "id": "svc1_label", "label": "Name", "default": "Pressure Washing" },
+        { "type": "url", "id": "svc1_url", "label": "Links to" },
+        { "type": "text", "id": "svc1_image", "label": "Image file in assets", "default": "icon-pressure-washing.jpg", "info": "A file already uploaded to the theme's assets, e.g. icon-pressure-washing.jpg" },
+        { "type": "header", "content": "Service 2" },
+        { "type": "text", "id": "svc2_label", "label": "Name", "default": "Dumpster Rental" },
+        { "type": "url", "id": "svc2_url", "label": "Links to" },
+        { "type": "text", "id": "svc2_image", "label": "Image file in assets", "default": "icon-dumpster-rental.jpg" },
+        { "type": "header", "content": "Service 3" },
+        { "type": "text", "id": "svc3_label", "label": "Name", "default": "Junk Removal" },
+        { "type": "url", "id": "svc3_url", "label": "Links to" },
+        { "type": "text", "id": "svc3_image", "label": "Image file in assets", "default": "icon-junk-removal.jpg" },
+        { "type": "header", "content": "Button" },
+        { "type": "text", "id": "cta_label", "label": "Button label", "default": "Inquire Now" },
+        { "type": "url", "id": "cta_url", "label": "Button URL" }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [{ "name": "Pricing cards", "blocks": [ { "type": "plan" }, { "type": "plan" }, { "type": "plan" } ] }]
+}
+{% endschema %}
