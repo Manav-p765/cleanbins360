@@ -190,12 +190,13 @@ export default async function handler(req, res) {
     // The public form must never set or replace the password of a record that already exists:
     // knowing someone's email would be enough to take over their login, dashboard and billing
     // portal. It may set one only on a bare abandoned-cart lead (no password, not signed up).
-    // Staff (token-verified) keep the old behaviour. When a typed password is not saved, the
+    // Staff links don't override this either, so a leaked staff link can't take over an account.
+    // When a typed password is not saved, the
     // real owner is emailed a login link below instead, which only the inbox owner can use.
     const LEAD_STATES = { incomplete: 1, abandoned_emailed: 1, abandoned_emailed_2: 1 };
     const em0 = (existing && existing.metadata) || {};
     const existingPw = em0.pw || "";
-    const mayWritePw = !existing || staff || (!existingPw && LEAD_STATES[em0.signup_status || ""]);
+    const mayWritePw = !existing || (!existingPw && LEAD_STATES[em0.signup_status || ""]);
     const pwHash = (b.password && mayWritePw) ? hashPassword(b.password) : existingPw;
     // A typed password that was not saved and doesn't already match: send a login link.
     const sendAccessLink = !!(b.password && !mayWritePw && !(existingPw && verifyPassword(b.password, existingPw)));

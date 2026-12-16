@@ -410,8 +410,8 @@ ${navBar("route")}
     <div class="daycard__h"><h2>Add a customer</h2></div>
     <p class="muted" style="font-size:.85rem;margin:0 0 14px">For people <b>not in Stripe yet</b>. Both open the private phone sign-up form — all five plans, card collected on the call. Hidden from the public website.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <a class="btn" style="text-decoration:none" href="${esc(siteUrl("/pages/signup?phone=1&staff=" + encodeURIComponent(makeStaffToken())))}" target="_blank" rel="noopener">New customer &rarr;</a>
-      <a class="btn--ghost" href="${esc(siteUrl("/pages/signup?phone=1&migrate=1&staff=" + encodeURIComponent(makeStaffToken())))}" target="_blank" rel="noopener">Migrate an existing customer &rarr;</a>
+      <a class="btn" style="text-decoration:none" href="${esc(siteUrl("/pages/signup?phone=1") + "#staff=" + encodeURIComponent(makeStaffToken()))}" target="_blank" rel="noopener">New customer &rarr;</a>
+      <a class="btn--ghost" href="${esc(siteUrl("/pages/signup?phone=1&migrate=1") + "#staff=" + encodeURIComponent(makeStaffToken()))}" target="_blank" rel="noopener">Migrate an existing customer &rarr;</a>
     </div>
     <p class="muted" style="font-size:.8rem;margin:12px 0 0"><b>New customer</b> charges the first service today and creates a Workiz lead. <b>Migrate</b> lets you set a start date (no charge now) and does <b>not</b> create a Workiz lead.</p>
   </div>

@@ -331,7 +331,16 @@
   var migrateMode = /[?&]migrate=1/.test(location.search);
   var phoneMode = /[?&]phone=1/.test(location.search) || migrateMode;
   // Signed token from the admin dashboard's staff links; the backend refuses staff powers without it.
-  var staffToken = (function () { var m = location.search.match(/[?&]staff=([^&#]+)/); try { return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return ''; } })();
+  // It arrives in the #fragment (never sent to a server) and is wiped from the address bar at once
+  // so it isn't left in history, bookmarks or a copied link.
+  var staffToken = (function () {
+    var m = location.hash.match(/[#&]staff=([^&]+)/), t = '';
+    try { t = m ? decodeURIComponent(m[1]) : ''; } catch (e) { t = ''; }
+    if (m && window.history && history.replaceState) {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    }
+    return t;
+  })();
   if (phoneMode) {
     // Staff may sign up a customer just outside the service area as an exception. The ZIP field
     // is a dropdown of in-area codes plus "not listed", so on a phone sign-up it becomes a plain
