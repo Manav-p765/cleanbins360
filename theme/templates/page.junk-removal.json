@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "hero": {
@@ -6,19 +15,16 @@
         "tint": true,
         "asset_image": "hero-junk.jpg",
         "eyebrow": "Junk Removal",
-        "heading": "Fast, Affordable, Hassle-Free Cleanouts",
-        "text": "Whether you're clearing out the garage, upgrading furniture, or preparing for a move, junk piles up fast. When it does, Clean Bins 360 is here to make it disappear! Serving Westlake Village, Agoura Hills, Oak Park, Thousand Oaks and Newbury Park.",
-        "cta_label": "Request a Free Quote",
-        "cta_url": "/pages/contact-us"
+        "heading": "Fast, Affordable, Hassle-Free",
+        "text": "Whether you're clearing out the garage, upgrading furniture, or preparing for a move, junk piles up fast. When it does, Clean Bins 360 is here to make it disappear! Serving Westlake Village, Agoura Hills, Oak Park, Thousand Oaks, Newbury Park, Calabasas, Hidden Hills, Moorpark, Santa Rosa Valley and west Simi Valley.",
+        "cta_label": "Get a Quote",
+        "cta_url": "/pages/contact-us",
+        "cta2_label": "",
+        "cta2_url": ""
       }
     },
     "items": {
       "type": "list-columns",
-      "settings": {
-        "tint": false,
-        "heading": "What Type of Items Can We Remove?",
-        "text": "Furniture, appliances, yard debris, electronics, garage clutter, and most non-hazardous items."
-      },
       "blocks": {
         "col1": {
           "type": "column",
@@ -31,32 +37,73 @@
       },
       "block_order": [
         "col1"
-      ]
+      ],
+      "settings": {
+        "tint": false,
+        "eyebrow": "",
+        "heading": "What Type of Items Can We Remove?",
+        "text": "Furniture, appliances, yard debris, electronics, garage clutter, and most non-hazardous items."
+      }
+    },
+    "gallery": {
+      "type": "gallery",
+      "blocks": {
+        "g1": {
+          "type": "photo",
+          "settings": {
+            "asset_image": "hero-junk.jpg",
+            "caption": ""
+          }
+        },
+        "g2": {
+          "type": "photo",
+          "settings": {
+            "asset_image": "junk-2.jpg",
+            "caption": ""
+          }
+        },
+        "g3": {
+          "type": "photo",
+          "settings": {
+            "asset_image": "service-junk.jpg",
+            "caption": ""
+          }
+        }
+      },
+      "block_order": [
+        "g1",
+        "g2",
+        "g3"
+      ],
+      "settings": {
+        "tint": true,
+        "eyebrow": "Our work",
+        "heading": "Recent Cleanouts"
+      }
     },
     "process": {
       "type": "how-it-works",
-      "settings": {
-        "eyebrow": "",
-        "heading": "How It Works"
-      },
       "blocks": {
         "h1": {
           "type": "step",
           "settings": {
+            "asset_image": "",
             "title": "Get a Quote",
-            "text": "Free online estimate."
+            "text": "Text us photos of the items you want removed so we can give you an estimated removal price."
           }
         },
         "h2": {
           "type": "step",
           "settings": {
+            "asset_image": "",
             "title": "We Arrive & Load Up",
-            "text": "On-time service with transparent pricing."
+            "text": "We verify the scope and confirm the price."
           }
         },
         "h3": {
           "type": "step",
           "settings": {
+            "asset_image": "",
             "title": "We Haul It Away",
             "text": "Items sorted for donation, recycling, or disposal."
           }
@@ -66,15 +113,14 @@
         "h1",
         "h2",
         "h3"
-      ]
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "How It Works"
+      }
     },
     "why_choose": {
       "type": "benefits",
-      "settings": {
-        "tint": true,
-        "heading": "Why Choose Us",
-        "columns": "3"
-      },
       "blocks": {
         "c1": {
           "type": "benefit",
@@ -105,47 +151,20 @@
         "c1",
         "c2",
         "c3"
-      ]
-    },
-    "gallery": {
-      "type": "gallery",
+      ],
       "settings": {
         "tint": true,
-        "eyebrow": "Our work",
-        "heading": "Recent Cleanouts"
-      },
-      "blocks": {
-        "g1": {
-          "type": "photo",
-          "settings": {
-            "asset_image": "hero-junk.jpg"
-          }
-        },
-        "g2": {
-          "type": "photo",
-          "settings": {
-            "asset_image": "junk-2.jpg"
-          }
-        },
-        "g3": {
-          "type": "photo",
-          "settings": {
-            "asset_image": "service-junk.jpg"
-          }
-        }
-      },
-      "block_order": [
-        "g1",
-        "g2",
-        "g3"
-      ]
+        "heading": "Why Choose Us",
+        "text": "",
+        "columns": "3"
+      }
     },
     "cta": {
       "type": "cta-band",
       "settings": {
         "heading": "Say Goodbye to the Clutter",
-        "text": "Call 818-925-BINS (818-925-2467) or send us a message.",
-        "cta_label": "Request a Free Quote",
+        "text": "Call 818-925-BINS",
+        "cta_label": "Get a Quote",
         "cta_url": "/pages/contact-us"
       }
     }

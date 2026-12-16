@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "hero": {
@@ -20,7 +29,7 @@
         "asset_image": "truck.png",
         "eyebrow": "Our story",
         "heading": "Your Neighborhood Bin-Cleaning Service",
-        "text": "Clean Bins 360 is a locally owned and operated service proudly serving Westlake Village, Agoura Hills, Oak Park, Thousand Oaks and Newbury Park. We go beyond trash bin cleaning to keep your whole property looking its best — with pressure washing, junk removal, and dumpster rentals.",
+        "text": "Clean Bins 360 is a locally owned and operated service proudly serving Westlake Village, Agoura Hills, Oak Park, Thousand Oaks, Newbury Park, Calabasas, Hidden Hills, Moorpark, Santa Rosa Valley and west Simi Valley. We go beyond trash bin cleaning to keep your whole property looking its best — with pressure washing, junk removal, and dumpster rentals.",
         "cta_label": "",
         "cta_url": ""
       }

@@ -1,22 +1,30 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "hero": {
       "type": "page-hero",
       "settings": {
         "tint": true,
+        "asset_image": "",
         "eyebrow": "FAQ",
         "heading": "Your Local Curb Appeal & Cleanout Experts",
         "text": "Still have questions? We're happy to help — reach out any time through our contact page.",
         "cta_label": "Contact Us",
-        "cta_url": "/pages/contact-us"
+        "cta_url": "/pages/contact-us",
+        "cta2_label": "",
+        "cta2_url": ""
       }
     },
     "faq": {
       "type": "faq",
-      "settings": {
-        "eyebrow": "",
-        "heading": "Frequently Asked Questions"
-      },
       "blocks": {
         "q1": {
           "type": "qa",
@@ -79,7 +87,7 @@
           "settings": {
             "group": "Dumpster Rental",
             "question": "Are there items I can't throw in the dumpster?",
-            "answer": "Yes — hazardous materials like paint, chemicals, batteries, electronics, and asbestos are not allowed."
+            "answer": "Yes — hazardous materials like paint, chemicals, liquid, batteries, electronics, and asbestos are not allowed."
           }
         }
       },
@@ -92,7 +100,12 @@
         "q6",
         "q7",
         "q8"
-      ]
+      ],
+      "settings": {
+        "tint": false,
+        "eyebrow": "",
+        "heading": "Frequently Asked Questions"
+      }
     }
   },
   "order": [

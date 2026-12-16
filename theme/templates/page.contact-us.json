@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "hero": {
@@ -6,19 +15,19 @@
         "tint": true,
         "asset_image": "hero-contact.jpg",
         "eyebrow": "Contact Us",
-        "heading": "Take the First Step — Free Quote Awaits",
-        "text": "Phone: 818-925-BINS (818-925-2467) · Email: hello@cleanbins360.com"
+        "heading": "Take the First Step",
+        "text": "818-925-BINS  · hello@cleanbins360.com",
+        "cta_label": "",
+        "cta_url": "",
+        "cta2_label": "",
+        "cta2_url": ""
       }
     },
     "contact": {
       "type": "contact",
       "settings": {
         "heading": "Send Us a Message",
-        "text": "Have a question or ready to book? Reach out and we'll get right back to you.",
-        "areas": "Westlake Village • Agoura Hills • Oak Park • Thousand Oaks • Newbury Park",
-        "form_heading": "Request a Free Quote",
-        "show_zip": true,
-        "show_interest": true
+        "areas": "Westlake Village • Agoura Hills • Oak Park • Thousand Oaks • Newbury Park • Calabasas • Hidden Hills • Moorpark • Santa Rosa Valley • west Simi Valley"
       }
     }
   },

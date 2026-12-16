@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "hero": {
@@ -6,21 +15,16 @@
         "tint": true,
         "asset_image": "truck.png",
         "eyebrow": "Residential Trash Bin Cleaning",
-        "heading": "Residential Trash Bin Cleaning in the Conejo Valley",
-        "text": "Trash bins are one of the dirtiest spots around your home. Over time, they become breeding grounds for bacteria, attract pests, and start to smell downright awful. We offer eco-friendly, curbside cleaning that leaves your bins sanitized, deodorized, and looking like new.",
+        "heading": "Say Goodbye to Dirty Trash Bins",
+        "text": "Trash bins are one of the dirtiest spots around your home. Over time, they become breeding grounds for bacteria, attract pests, and start to smell downright awful. We offer eco-friendly, curbside cleaning that leaves your bins sanitized, deodorized, and looking like new.\n\nTrash doesn't have to be dirty!",
         "cta_label": "Sign Up",
-        "cta_url": "/pages/signup"
+        "cta_url": "/pages/signup",
+        "cta2_label": "",
+        "cta2_url": ""
       }
     },
     "pricing": {
       "type": "pricing-cards",
-      "settings": {
-        "tint": false,
-        "eyebrow": "Plans & pricing",
-        "heading": "Service Plans",
-        "text": "Your first service is charged at sign-up. Future services are billed at the start of each service period.",
-        "included_bins": 2
-      },
       "blocks": {
         "p1": {
           "type": "plan",
@@ -118,15 +122,17 @@
         "p4",
         "p5",
         "p6"
-      ]
+      ],
+      "settings": {
+        "tint": false,
+        "eyebrow": "Plans & pricing",
+        "heading": "",
+        "text": "Your first service is charged at sign-up. Future services are billed at the start of each service period.",
+        "included_bins": 2
+      }
     },
     "why_clean": {
       "type": "benefits",
-      "settings": {
-        "tint": true,
-        "heading": "Why Clean Your Trash Bins?",
-        "columns": "3"
-      },
       "blocks": {
         "b1": {
           "type": "benefit",
@@ -175,21 +181,23 @@
         "b3",
         "b4",
         "b5"
-      ]
+      ],
+      "settings": {
+        "tint": true,
+        "heading": "Why Clean Your Trash Bins?",
+        "text": "",
+        "columns": "3"
+      }
     },
     "process": {
       "type": "how-it-works",
-      "settings": {
-        "eyebrow": "",
-        "heading": "Our Trash Bin Cleaning Process"
-      },
       "blocks": {
         "h1": {
           "type": "step",
           "settings": {
             "asset_image": "step-curb.jpg",
             "title": "You Leave Your Bins at the Curb",
-            "text": "Leave your bins out after collection — cleaning occurs on your scheduled service date."
+            "text": "Leave your bins out after collection — we provide service the very next day."
           }
         },
         "h2": {
@@ -213,7 +221,11 @@
         "h1",
         "h2",
         "h3"
-      ]
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "Our Trash Bin Cleaning Process"
+      }
     },
     "results": {
       "type": "image-with-text",
@@ -222,7 +234,7 @@
         "flip": false,
         "asset_image": "before-after.jpg",
         "eyebrow": "The results",
-        "heading": "Sanitized, Deodorized, Looking Like New",
+        "heading": "Sanitized, Deodorized, Looks Like New",
         "text": "See the difference a professional clean makes. Our high-pressure, 200°F water lifts away grime, kills bacteria, and leaves your bins fresh — no harsh chemicals required.",
         "cta_label": "",
         "cta_url": ""
@@ -230,18 +242,13 @@
     },
     "why_choose": {
       "type": "benefits",
-      "settings": {
-        "tint": true,
-        "heading": "Why Choose Clean Bins 360",
-        "columns": "4"
-      },
       "blocks": {
         "c1": {
           "type": "benefit",
           "settings": {
             "icon": "home",
             "title": "Locally Owned & Operated",
-            "text": "Reliable, on-time service."
+            "text": "Owned & operated right here \u2014 serving Westlake Village, Agoura Hills, Oak Park, Thousand Oaks, Newbury Park, Calabasas, Hidden Hills, Moorpark, Santa Rosa Valley & west Simi Valley."
           }
         },
         "c2": {
@@ -249,7 +256,7 @@
           "settings": {
             "icon": "leaf",
             "title": "No Harsh Chemicals",
-            "text": "Water and heat only."
+            "text": "200°F water with a gentle degreaser & deodorizer."
           }
         },
         "c3": {
@@ -257,7 +264,7 @@
           "settings": {
             "icon": "clock",
             "title": "Contactless Service",
-            "text": "No need to be home."
+            "text": "No need to be home. Simply leave your bins accessible, and we’ll take care of the cleaning from start to finish."
           }
         },
         "c4": {
@@ -265,7 +272,7 @@
           "settings": {
             "icon": "check",
             "title": "100% Satisfaction",
-            "text": "Guaranteed."
+            "text": "We stand behind our service and are committed to leaving your bins clean, fresh, and ready to use."
           }
         }
       },
@@ -274,13 +281,19 @@
         "c2",
         "c3",
         "c4"
-      ]
+      ],
+      "settings": {
+        "tint": true,
+        "heading": "Why Choose Clean Bins 360",
+        "text": "",
+        "columns": "4"
+      }
     },
     "cta": {
       "type": "cta-band",
       "settings": {
         "heading": "Ready for Fresh, Clean Bins?",
-        "text": "Sign up online in minutes, or call 818-925-BINS (818-925-2467).",
+        "text": "Sign up online in minutes, or call 818-925-BINS",
         "cta_label": "Sign Up",
         "cta_url": "/pages/signup"
       }

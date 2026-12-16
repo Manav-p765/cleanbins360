@@ -1,21 +1,90 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "current": {
+    "logo": "shopify://shop_images/logo_be226887-4946-4d75-ab23-bac0652da0d2.png",
+    "favicon": "shopify://shop_images/logo.png",
     "color_primary": "#133cd1",
     "color_green": "#78d97e",
+    "popup_enabled": true,
+    "popup_backend": "https://cleanbins360.vercel.app",
+    "popup_code": "FIRST20",
+    "popup_delay": 3,
     "phone": "818-925-BINS",
     "phone_link": "tel:818-925-2467",
     "email": "hello@cleanbins360.com",
     "monthly_base": 45,
-    "quarterly_base": 65,
-    "additional_bin": 20,
-    "ondemand_base": 139,
-    "ondemand_additional": 30,
     "monthly_additional": 15,
     "bimonthly_base": 55,
     "bimonthly_additional": 15,
+    "quarterly_base": 65,
     "quarterly_additional": 15,
     "biannual_base": 119,
-    "biannual_additional": 15
+    "biannual_additional": 15,
+    "ondemand_base": 139,
+    "ondemand_additional": 30,
+    "additional_bin": 10,
+    "sections": {
+      "announcement-bar": {
+        "type": "announcement-bar",
+        "settings": {
+          "text": "Trash bin cleaning across the Conejo Valley, Calabasas, Moorpark & west Simi Valley",
+          "link": ""
+        }
+      },
+      "header": {
+        "type": "header",
+        "settings": {
+          "signup_url": "",
+          "signup_label": "Sign Up"
+        }
+      },
+      "footer": {
+        "type": "footer",
+        "blocks": {
+          "footer-0": {
+            "type": "column",
+            "settings": {
+              "heading": "Services",
+              "menu": "",
+              "links": "Residential Trash Bin Cleaning | /pages/residential-trash-bin-cleaning\nPressure Washing | /pages/pressure-washing\nDumpster Rental | /pages/dumpster-rentals\nJunk Removal | /pages/junk-removal"
+            }
+          },
+          "footer-1": {
+            "type": "column",
+            "settings": {
+              "heading": "Company",
+              "menu": "",
+              "links": "About Us | /pages/about-us\nFAQ | /pages/faq\nContact Us | /pages/contact-us\nSign Up | /pages/signup"
+            }
+          },
+          "footer-2": {
+            "type": "column",
+            "settings": {
+              "heading": "Help",
+              "menu": "",
+              "links": "Privacy Policy | /pages/privacy-policy\nTerms & Conditions | /pages/terms\nRefund Policy | /pages/refund-policy"
+            }
+          }
+        },
+        "block_order": [
+          "footer-0",
+          "footer-1",
+          "footer-2"
+        ],
+        "settings": {
+          "tagline": "Eco-friendly trash bin cleaning & curb-appeal services across the Conejo Valley, Calabasas, Hidden Hills, Moorpark, Santa Rosa Valley & west Simi Valley."
+        }
+      }
+    },
+    "content_for_index": []
   },
   "presets": {
     "Clean Bins 360": {

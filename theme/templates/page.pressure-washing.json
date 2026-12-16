@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "hero": {
@@ -6,19 +15,16 @@
         "tint": true,
         "asset_image": "hero-pressure.jpg",
         "eyebrow": "Pressure Washing",
-        "heading": "Pressure Washing — Sidewalks • Walkways • Driveways • Hardscapes",
-        "text": "Over time, your concrete surfaces take a beating from dirt, grime, mold, mildew, and the elements. But that doesn't mean they have to stay stained or slippery. At Clean Bins 360, we specialize in residential pressure washing for outdoor hard surfaces to give your home the fresh, clean look it deserves.",
-        "cta_label": "Request a Free Quote",
-        "cta_url": "/pages/contact-us"
+        "heading": "Residential • Commercial • Restaurants • HOAs",
+        "text": "Whether you're preparing for guests, selling your home, or freshening up your property, our professional pressure washing leaves concrete surfaces cleaner, brighter, and safer.",
+        "cta_label": "Get a Quote",
+        "cta_url": "/pages/contact-us",
+        "cta2_label": "",
+        "cta2_url": ""
       }
     },
     "benefits": {
       "type": "benefits",
-      "settings": {
-        "tint": false,
-        "heading": "Benefits of Pressure Washing",
-        "columns": "4"
-      },
       "blocks": {
         "b1": {
           "type": "benefit",
@@ -58,18 +64,21 @@
         "b2",
         "b3",
         "b4"
-      ]
+      ],
+      "settings": {
+        "tint": false,
+        "heading": "Benefits of Pressure Washing",
+        "text": "",
+        "columns": "4"
+      }
     },
     "process": {
       "type": "how-it-works",
-      "settings": {
-        "eyebrow": "",
-        "heading": "Our Pressure Washing Process"
-      },
       "blocks": {
         "h1": {
           "type": "step",
           "settings": {
+            "asset_image": "",
             "title": "Inspect & Prep",
             "text": "We assess your concrete or paver surface and remove loose debris before cleaning."
           }
@@ -77,6 +86,7 @@
         "h2": {
           "type": "step",
           "settings": {
+            "asset_image": "",
             "title": "High-Pressure Clean",
             "text": "Using professional-grade equipment, we apply the right amount of pressure to safely lift grime without damaging your surfaces."
           }
@@ -84,6 +94,7 @@
         "h3": {
           "type": "step",
           "settings": {
+            "asset_image": "",
             "title": "Final Rinse",
             "text": "For patios and high-traffic areas, we finish with a fresh water rinse to keep your surfaces looking like new!"
           }
@@ -93,32 +104,34 @@
         "h1",
         "h2",
         "h3"
-      ]
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "Our Pressure Washing Process"
+      }
     },
     "gallery": {
       "type": "gallery",
-      "settings": {
-        "tint": true,
-        "eyebrow": "Our work",
-        "heading": "See the Difference"
-      },
       "blocks": {
         "g1": {
           "type": "photo",
           "settings": {
-            "asset_image": "pressure-2.jpg"
+            "asset_image": "pressure-2.jpg",
+            "caption": ""
           }
         },
         "g2": {
           "type": "photo",
           "settings": {
-            "asset_image": "pressure-3.jpg"
+            "asset_image": "pressure-3.jpg",
+            "caption": ""
           }
         },
         "g3": {
           "type": "photo",
           "settings": {
-            "asset_image": "service-pressure.jpg"
+            "asset_image": "service-pressure.jpg",
+            "caption": ""
           }
         }
       },
@@ -126,22 +139,22 @@
         "g1",
         "g2",
         "g3"
-      ]
+      ],
+      "settings": {
+        "tint": true,
+        "eyebrow": "Our work",
+        "heading": "See the Difference"
+      }
     },
     "why_choose": {
       "type": "benefits",
-      "settings": {
-        "tint": false,
-        "heading": "Why Choose Clean Bins 360 for Pressure Washing?",
-        "columns": "4"
-      },
       "blocks": {
         "c1": {
           "type": "benefit",
           "settings": {
             "icon": "home",
             "title": "Locally Owned & Operated",
-            "text": "Your neighbors, serving your neighborhood."
+            "text": "Owned & operated right here \u2014 serving Westlake Village, Agoura Hills, Oak Park, Thousand Oaks, Newbury Park, Calabasas, Hidden Hills, Moorpark, Santa Rosa Valley & west Simi Valley"
           }
         },
         "c2": {
@@ -174,14 +187,20 @@
         "c2",
         "c3",
         "c4"
-      ]
+      ],
+      "settings": {
+        "tint": false,
+        "heading": "Why Choose Clean Bins 360 for Pressure Washing?",
+        "text": "",
+        "columns": "4"
+      }
     },
     "cta": {
       "type": "cta-band",
       "settings": {
         "heading": "Book a Clean, Fresh Look Today",
-        "text": "Whether you're prepping for guests, listing your home, or just tired of looking at dirty concrete, we're ready to help. Call 818-925-BINS (818-925-2467) or send us a message.",
-        "cta_label": "Request a Free Quote",
+        "text": "Call 818-925-BINS",
+        "cta_label": "Get a Quote",
         "cta_url": "/pages/contact-us"
       }
     }
