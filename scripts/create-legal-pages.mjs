@@ -66,7 +66,7 @@ const terms = `
 <p>Clean Bins 360 provides residential trash bin cleaning, pressure washing, junk removal, and dumpster rentals within our service area. Services and availability may vary by location.</p>
 
 <h2>2. Service Area</h2>
-<p>Trash bin cleaning is available in Westlake Village, Agoura Hills, Oak Park, Thousand Oaks, and Newbury Park, CA. Junk removal and dumpster rentals also serve Calabasas and Malibu. We may decline service outside these areas.</p>
+<p>Trash bin cleaning is available in Westlake Village, Agoura Hills, Oak Park, Thousand Oaks, Newbury Park, Calabasas, Hidden Hills, Moorpark, the Santa Rosa Valley, and west Simi Valley (ZIP 93065), CA. Junk removal and dumpster rentals serve Westlake Village, Agoura Hills, Oak Park, Thousand Oaks, Newbury Park, Calabasas, and Malibu. We may decline service outside these areas.</p>
 
 <h2>3. Subscriptions &amp; Billing</h2>
 <ul>
