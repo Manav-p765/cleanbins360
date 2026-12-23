@@ -138,6 +138,13 @@ export default async function handler(req, res) {
     const smsAsked = b.sms !== undefined && b.sms !== null;
     const smsYes = b.sms === true || b.sms === 1 || b.sms === "1" || b.sms === "true";
     const lead = { smsAsked, smsYes, consentVersion: String(b.sms_consent_version || ""), phoneE164 };
+    // This form is public, so anyone can type any number and tick the box. Cap how often one
+    // number can be opted in (the Mailchimp default "consented" also makes the owner of the
+    // number confirm). Over the cap, the answer is ignored: no consent recorded, nothing sent.
+    if (smsYes && phoneE164) {
+      const prl = await rateLimit("smsphone:" + phoneE164, 5, 86400);
+      if (!prl.allowed) { lead.smsAsked = false; lead.smsYes = false; log.warn("sms_consent.phone_rate_limited", { phone: phoneE164 }); }
+    }
     // Staff phone sign-ups record the lead as before but never get a Mailchimp cart.
     const syncCart = b.no_cart_sync !== true;
     const prepare = (m) => (syncCart ? prepareLead(m, lead) : { updates: {}, ctx: null });
@@ -221,7 +228,8 @@ async function resumeCart(req, res, b) {
   const m = (c && c.metadata) || {};
   const cart = readJson(m, MD.cart) || {};
   const now = Math.floor(Date.now() / 1000);
-  if (!c || m.source !== "cleanbins360-signup" || !LEAD_STATES[m.signup_status || ""] || cart.st === "converted") {
+  // Only a live cart reopens: never one that was paid, deleted, or whose consent was withdrawn.
+  if (!c || m.source !== "cleanbins360-signup" || !LEAD_STATES[m.signup_status || ""] || cart.st !== "open") {
     return res.status(200).json({ ok: false, status: "expired" });
   }
   if (!cart.at || now - Number(cart.at) > TOKEN_TTL_SEC) return res.status(200).json({ ok: false, status: "expired" });

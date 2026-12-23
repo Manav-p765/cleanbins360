@@ -87,6 +87,12 @@ export function prepareLead(prevMeta, { smsAsked, smsYes, consentVersion, phoneE
   let expiredToken = "";
   if (prevCart.st !== "converted") {
     if (token && issued && t - issued > TOKEN_TTL_SEC) { expiredToken = token; token = ""; }
+    // Consent moved to a different number: any link already texted to the old number must die,
+    // so the old cart is deleted (expiredToken path) and a fresh token is issued.
+    const prevConsent = readJson(meta, MD.consent);
+    if (token && c.changed && c.record && c.record.v === "yes" && prevConsent && prevConsent.v === "yes" && prevConsent.phone !== c.record.phone) {
+      expiredToken = token; token = "";
+    }
     if (!token) {
       token = newCartToken(); issued = t;
       updates[MD.token] = token;
@@ -121,14 +127,19 @@ export async function syncLeadCart(input) {
   // Ticked, then unticked: Mailchimp's API can't record an SMS opt-out, so make sure no cart
   // exists to trigger a text, take the consent tag off, and flag it for a manual unsubscribe.
   // (Ticking the box again is fresh consent, so it lifts an earlier revocation.)
-  if (c.revoked || (prevCart.st === "revoked" && !consentYes)) {
-    if (c.revoked) {
-      log.warn("sms_consent.revoked_manual_unsubscribe_needed", { customerId, email });
+  // If the cleanup fails the state is "revoking", and it is retried on every later sync until
+  // both calls succeed (a cart left behind would still trigger a text).
+  if (c.revoked || (!consentYes && (prevCart.st === "revoked" || prevCart.st === "revoking"))) {
+    if (c.revoked || prevCart.st === "revoking") {
+      if (c.revoked) log.warn("sms_consent.revoked_manual_unsubscribe_needed", { customerId, email });
       const d = await deleteCart(token);
       const t = await removeSmsTag(email);
       result.actions.push({ revokedDelete: d.ok, untag: t.ok });
+      cart.st = d.ok && t.ok ? "revoked" : "revoking";
+      if (cart.st === "revoking") log.error("sms_consent.revocation_cleanup_failed", { customerId, deleted: d.ok, untagged: t.ok });
+    } else {
+      cart.st = "revoked";
     }
-    cart.st = "revoked";
     out[MD.cart] = JSON.stringify(cart);
     result.skipped = "sms consent revoked";
     return { metadata: out, result };

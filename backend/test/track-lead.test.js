@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { baseEnv, createWorld, install, captureLogs, mkReq, mkRes } from "./helpers.js";
 
 baseEnv();
+process.env.UPSTASH_REDIS_REST_URL = "https://upstash.test";   // read by ratelimit.js at import
+process.env.UPSTASH_REDIS_REST_TOKEN = "t";
 const { default: trackLead } = await import("../api/track-lead.js");
 const { CURRENT_SMS_CONSENT_VERSION: V } = await import("../lib/sms-consent.js");
 
@@ -104,7 +106,12 @@ test("box ticked but phone edited to an invalid number: cart removed, consent ke
   assert.equal(onlyCustomer().metadata.sms_consent, consentBefore, "a half-typed number counted as unticking");
   assert.ok(!logs.events().some((e) => e.event === "sms_consent.revoked_manual_unsubscribe_needed"));
   await post(lead({ phone: "8055550123", resync: true }));
-  assert.ok(world.mc.carts[token]);
+  // A different number: new token, so a link texted to the old number is dead.
+  const newToken = onlyCustomer().metadata.mc_cart_token;
+  assert.notEqual(newToken, token);
+  assert.ok(world.mc.carts[newToken]);
+  assert.equal(world.mc.carts[token], undefined);
+  assert.equal((await post({ action: "resume", cart: token })).body.status, "expired");
   assert.equal(JSON.parse(onlyCustomer().metadata.sms_consent).phone, "+18055550123");
   assert.equal(world.mc.contacts.at(-1).sms_channel.sms_phone, "+18055550123");
 });
@@ -192,6 +199,35 @@ test("box ticked then unticked: cart deleted, consent tag removed, never re-crea
   await post(lead({ sms: true, bins: 5 }));
   assert.ok(world.mc.carts[token]);
   assert.equal(world.mc.contacts.length, 2);
+});
+
+test("revocation cleanup that fails is retried on the next sync until the cart is gone", async () => {
+  await post(lead());
+  const token = onlyCustomer().metadata.mc_cart_token;
+  world.mc.fail = { status: 503, times: 1000 };
+  await post(lead({ sms: false, resync: true }));
+  assert.ok(world.mc.carts[token], "cart should still exist while Mailchimp is down");
+  assert.equal(JSON.parse(onlyCustomer().metadata.mc_cart).st, "revoking");
+  world.mc.fail = null;
+  await post(lead({ sms: false, bins: 4, resync: true }));
+  assert.equal(world.mc.carts[token], undefined);
+  assert.equal(JSON.parse(onlyCustomer().metadata.mc_cart).st, "revoked");
+});
+
+test("revoked carts cannot be reopened from the link", async () => {
+  await post(lead());
+  const token = onlyCustomer().metadata.mc_cart_token;
+  await post(lead({ sms: false, resync: true }));
+  assert.equal((await post({ action: "resume", cart: token })).body.status, "expired");
+});
+
+test("one phone number can be opted in at most 5 times a day", async () => {
+  world.opts.upstash = true;
+  world.kv["rl:smsphone:+18189252467"] = 5;   // five opt-ins already today
+  await post(lead({ email: "sixth@example.com" }));
+  assert.equal(world.mcCalls().length, 0);
+  assert.equal(onlyCustomer().metadata.sms_consent, undefined);
+  assert.ok(logs.events().some((e) => e.event === "sms_consent.phone_rate_limited"));
 });
 
 test("Mailchimp 5xx: checkout still succeeds, bounded retries, synced on the next call", async () => {

@@ -106,6 +106,20 @@ test("Mailchimp down during delete: 500 so Stripe retries, and the retry succeed
   assert.equal(again.statusCode, 200);
   assert.equal(world.mc.carts[TOKEN], undefined);
   assert.equal(world.kv["stripe_evt:evt_retry"], "done");
+
+  // A later duplicate of the same event: no Mailchimp or Stripe call at all.
+  const n = world.calls.length;
+  const dup = await deliver(piEvent("evt_retry"));
+  assert.equal(dup.statusCode, 200);
+  assert.equal(dup.body.duplicate, true);
+  assert.ok(world.calls.slice(n).every((c) => c.url.startsWith("https://upstash.test")));
+});
+
+test("a redelivery while the first attempt is still running gets 409 (Stripe retries later)", async () => {
+  world.kv["stripe_evt:evt_busy"] = "processing";
+  const res = await deliver(piEvent("evt_busy"));
+  assert.equal(res.statusCode, 409);
+  assert.equal(world.mcCalls().length, 0);
 });
 
 test("bad or missing signature is rejected with no side effects", async () => {
