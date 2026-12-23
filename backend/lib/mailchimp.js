@@ -23,6 +23,10 @@ async function mc(path, method, body) {
     method,
     headers: { Authorization: authHeader(), "Content-Type": "application/json" },
     body: body ? JSON.stringify(body) : undefined,
+    // Without a timeout a hung Mailchimp would hold the sign-up open until Vercel kills it,
+    // AFTER the card was charged, and the customer would see an error. Callers already treat
+    // a throw as non-fatal.
+    signal: AbortSignal.timeout(Number(process.env.MAILCHIMP_TIMEOUT_MS) || 5000),
   });
   const json = await res.json().catch(() => ({}));
   if (!res.ok) { const e = new Error(json.detail || "Mailchimp error"); e.status = res.status; throw e; }

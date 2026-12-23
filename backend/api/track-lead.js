@@ -1,6 +1,9 @@
 import { stripe, findCustomerByEmail, priceCents, getPricing, cors } from "../lib/stripe.js";
 import { subscribeToMailchimp, setMailchimpTags, ensureMergeField, setMemberMergeField } from "../lib/mailchimp.js";
 import { rateLimit, clientIp } from "../lib/ratelimit.js";
+import { prepareLead, syncLeadCart, fitsMetadata, readJson, MD, TOKEN_RE, TOKEN_TTL_SEC } from "../lib/cart-sync.js";
+import { toE164 } from "../lib/sms-consent.js";
+import { log } from "../lib/log.js";
 
 const PLAN_NAMES = { monthly: "Monthly Cleaning", quarterly: "Quarterly Cleaning", ondemand: "On Demand Cleaning" };
 
@@ -33,6 +36,9 @@ const SMS_TAG = "SMS Consent";
 const SMS_DATE_FIELD = "SMSOK";
 // en-CA renders YYYY-MM-DD, and the business (and so any dispute about a date) runs Pacific.
 const consentStamp = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+
+// A half-finished sign-up of ours, the only kind of record this endpoint may update (see below).
+const LEAD_STATES = { incomplete: 1, abandoned_emailed: 1, abandoned_emailed_2: 1 };
 
 // Captures a partial signup (abandoned-cart tracking). Called from the signup form
 // once we have the customer's email, before payment completes.
@@ -90,6 +96,11 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
+    // ---- Reopen a cart from the abandoned-cart reminder link (?cart=<token>) ----
+    // Lives here, not in its own file, because the Hobby plan allows 12 functions and all 12
+    // are in use. Returns only what the form needs to pre-fill: never address or phone.
+    if (b.action === "resume") return await resumeCart(req, res, b);
+
     if (!b.email) return res.status(400).json({ error: "Missing email." });
     // This endpoint is public and writes to Stripe, so it gets the same treatment as the
     // popup above. The allowance is generous because the sign-up form legitimately calls it
@@ -120,24 +131,107 @@ export default async function handler(req, res) {
     //   * "estimate"           - someone quoted for one-off work, who is not in a cart
     //   * anything not ours    - the client's pre-existing customers from their old payment
     //                            links, which we must never email
-    const LEAD_STATES = { incomplete: 1, abandoned_emailed: 1, abandoned_emailed_2: 1 };
+    // ---- Abandoned-cart SMS inputs ----
+    // `sms` is present only from the form that shows the consent box; the theme published
+    // before this change never sends it, and an absent answer is never read as consent.
+    const phoneE164 = toE164(b.phone);
+    const smsAsked = b.sms !== undefined && b.sms !== null;
+    const smsYes = b.sms === true || b.sms === 1 || b.sms === "1" || b.sms === "true";
+    const lead = { smsAsked, smsYes, consentVersion: String(b.sms_consent_version || ""), phoneE164 };
+    // Staff phone sign-ups record the lead as before but never get a Mailchimp cart.
+    const syncCart = b.no_cart_sync !== true;
+    const prepare = (m) => (syncCart ? prepareLead(m, lead) : { updates: {}, ctx: null });
+
     const existing = await findCustomerByEmail(b.email);
+    let customerId, metaAfter;
     if (existing) {
       const em = existing.metadata || {};
       const ours = em.source === "cleanbins360-signup";
       if (!ours || !LEAD_STATES[em.signup_status || ""]) {
         return res.status(200).json({ ok: true, status: "not_a_lead" });
       }
-      await stripe("customers/" + existing.id, "POST", { metadata: meta });
+      const prep = prepare(em);
+      // updated_at is what the abandoned-lead email cron times its first email from. Only the
+      // first capture of a visit sets it, as before this change; the form's later re-syncs of
+      // material edits (resync:true) leave it exactly as it was.
+      const base = { ...meta };
+      if (b.resync === true) delete base.updated_at;
+      const write = fitsMetadata(em, { ...base, ...prep.updates }) ? { ...base, ...prep.updates } : base;
+      if (write === base && Object.keys(prep.updates).length) log.error("stripe.metadata_limit", { customerId: existing.id });
+      await stripe("customers/" + existing.id, "POST", { metadata: write });
+      customerId = existing.id;
+      metaAfter = { ...em, ...write };
+      lead.prep = syncCart && (write !== base || !Object.keys(prep.updates).length) ? prep : null;
     } else {
-      await stripe("customers", "POST", {
+      const prep = prepare({});
+      const created = await stripe("customers", "POST", {
         email: b.email,
         name: b.first_name || undefined,
-        metadata: meta,
+        metadata: { ...meta, ...prep.updates },
       });
+      customerId = created.id;
+      metaAfter = { ...meta, ...prep.updates };
+      lead.prep = syncCart ? prep : null;
+    }
+
+    // ---- Mailchimp cart sync: after the lead is saved, and never able to fail the request ----
+    // Skipped for staff phone sign-ups (no_cart_sync) and when the metadata limit blocked the
+    // token write. `empty: true` deletes the cart (the form can't empty a cart today, since a
+    // plan is always selected, but the endpoint supports it).
+    if (lead.prep) {
+      try {
+        const { metadata: mcMeta, result } = await syncLeadCart({
+          customerId, meta: metaAfter, ctx: lead.prep.ctx,
+          email: String(b.email).trim(), firstName: b.first_name || "", lastName: b.last_name || "",
+          plan, bins, priceDollars: priceCents(plan, bins, pricing) / 100, phoneE164,
+          empty: b.empty === true,
+        });
+        if (Object.keys(mcMeta).length && metaAfter[MD.cart] !== mcMeta[MD.cart]) {
+          await stripe("customers/" + customerId, "POST", { metadata: mcMeta });
+        }
+        log.info("track_lead.cart_sync", { customerId, ...result });
+      } catch (e) {
+        log.error("track_lead.cart_sync_error", { customerId, error: String((e && e.message) || e).slice(0, 200) });
+      }
     }
     return res.status(200).json({ ok: true });
   } catch (err) {
     return res.status(200).json({ ok: false }); // never block the signup UI on tracking
   }
+}
+
+// The cart behind a recovery link. A link stops working when the token is unknown, older than
+// 30 days, or the purchase has completed (the webhook deletes the token on payment).
+async function resumeCart(req, res, b) {
+  const token = String(b.cart || "");
+  const rl = await rateLimit("resume:" + clientIp(req), 20, 600);
+  if (!rl.allowed) return res.status(429).json({ ok: false, error: "Too many attempts — please try again shortly." });
+  if (!TOKEN_RE.test(token)) return res.status(200).json({ ok: false, status: "invalid" });
+
+  let found = [];
+  try {
+    const q = encodeURIComponent("metadata['" + MD.token + "']:'" + token + "'");
+    found = (await stripe("customers/search?query=" + q + "&limit=2")).data || [];
+  } catch (e) {
+    log.warn("resume.search_error", { error: String((e && e.message) || e).slice(0, 200) });
+    return res.status(200).json({ ok: false, status: "unavailable" });
+  }
+  // Search matches on the exact value, but compare again rather than trust it.
+  const c = found.find((x) => (x.metadata || {})[MD.token] === token);
+  const m = (c && c.metadata) || {};
+  const cart = readJson(m, MD.cart) || {};
+  const now = Math.floor(Date.now() / 1000);
+  if (!c || m.source !== "cleanbins360-signup" || !LEAD_STATES[m.signup_status || ""] || cart.st === "converted") {
+    return res.status(200).json({ ok: false, status: "expired" });
+  }
+  if (!cart.at || now - Number(cart.at) > TOKEN_TTL_SEC) return res.status(200).json({ ok: false, status: "expired" });
+
+  log.info("resume.ok", { customerId: c.id });
+  return res.status(200).json({
+    ok: true,
+    plan: m.plan || "",
+    bins: parseInt(m.bins, 10) || 2,
+    first_name: m.first_name || "",
+    email: c.email || "",
+  });
 }

@@ -4,5 +4,8 @@
   "private": true,
   "type": "module",
   "description": "Thin Stripe backend for Clean Bins 360 signup (subscriptions + anchor billing).",
-  "engines": { "node": ">=18" }
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test test/"
+  }
 }

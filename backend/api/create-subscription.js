@@ -6,6 +6,7 @@ import { findNeighborhoodPromo, neighborhoodPriceCents, neighborhoodPlans } from
 import { findOrCreateShopifyCustomer, linkStripeOnShopify } from "../lib/shopify.js";
 import { hashPassword, verifyPassword, makeMagicToken, verifyStaffToken } from "../lib/auth.js";
 import { subscribeToMailchimp } from "../lib/mailchimp.js";
+import { closeCart } from "../lib/cart-close.js";
 import { siteUrl } from "../lib/site.js";
 import { rateLimit, clientIp } from "../lib/ratelimit.js";
 import { parseZipCityRules, areaDecision, verifyLocality, mapsKey } from "../lib/geo.js";
@@ -124,6 +125,7 @@ export default async function handler(req, res) {
     // email matches one of theirs, create a fresh customer instead.
     let existing = await findCustomerByEmail(b.email);
     if (existing && !(existing.metadata && existing.metadata.source === "cleanbins360-signup")) existing = null;
+    const mcCartId = (existing && existing.metadata && existing.metadata.mc_cart_token) || "";
 
     // ---- Coupon code and referral code — now SEPARATE fields ----
     // coupon_code = a Stripe discount (% or $ off the first charge).
@@ -297,7 +299,10 @@ export default async function handler(req, res) {
         // The Workiz Zap creates a lead ONLY when kind === "first_service". Migrations of existing
         // customers must NOT create a lead, so their first charge is tagged differently.
         metadata: { plan, bins: String(bins), kind: b.migrate ? "migration_first" : "first_service",
-          credit_applied: creditUsed ? String(creditUsed / 100) : "" },
+          credit_applied: creditUsed ? String(creditUsed / 100) : "",
+          // The Mailchimp abandoned cart this payment completes. Taken from the lead record on
+          // our side (never from the browser); the webhook deletes the cart on success.
+          ...(mcCartId ? { mc_cart_id: mcCartId } : {}) },
       });
 
       if (pi.status === "requires_action") {
@@ -430,6 +435,13 @@ export default async function handler(req, res) {
         // so a neighbourhood rate is never overwritten by a bulk price change.
         ...(hood ? { promo_neighborhood: hood.code, special_price: "keep", special_note: hood.label + " promo (" + hood.code + ")" } : {}) },
     });
+
+    // A staff sign-up with a scheduled start takes no payment today, so no payment webhook will
+    // ever close this lead's abandoned cart. Close it here instead (never fails the sign-up).
+    if (scheduled && mcCartId) {
+      try { await closeCart({ customer, cartId: mcCartId, reason: "scheduled_signup" }); }
+      catch (e) { /* marketing housekeeping only */ }
+    }
 
     const nextTs = scheduled ? scheduledTs : subscription.billing_cycle_anchor;
     const nextLabel = new Date(nextTs * 1000)

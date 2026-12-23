@@ -2,6 +2,10 @@ import { stripe } from "../lib/stripe.js";
 import { sendEmail, paymentFailedEmail, subscriptionCancelledEmail, ownerAlertEmail } from "../lib/email.js";
 import { siteUrl } from "../lib/site.js";
 import { mailchimpFollowStripe } from "../lib/mailchimp-follow.js";
+import { verifyStripeSignature, readRawBody } from "../lib/stripe-signature.js";
+import { claim, complete, release } from "../lib/idempotency.js";
+import { closeCart } from "../lib/cart-close.js";
+import { log } from "../lib/log.js";
 
 // Who gets the internal "payment failed / subscription canceled" alerts. Comma-separated
 // list of emails, set in Vercel (OWNER_ALERT_EMAIL). Empty = owner alerts off.
@@ -28,22 +32,81 @@ async function alertOwner(fields) {
   }
 }
 
-// Stripe webhook. Authenticates each event by RE-FETCHING it from Stripe (an attacker
-// can't forge a real event id, and the re-fetched data is authoritative), which avoids
-// raw-body signature handling on Vercel serverless. Handles failed renewals + cancellations:
-// emails the customer, and alerts the owner (OWNER_ALERT_EMAIL).
+// The raw body is needed to check Stripe's signature, so Vercel must not parse it first.
+export const config = { api: { bodyParser: false } };
+
+// A successful first payment from the sign-up form: close the customer's Mailchimp abandoned
+// cart so no reminder goes out. Card and wallet payments only (allow_redirects: "never"), so
+// the one delayed confirmation is 3-D Secure, which also ends in payment_intent.succeeded.
+// Only the sign-up's first charge counts (later staff charges and gift purchases are ignored).
+async function handlePaymentSucceeded(event) {
+  const pi = (event.data && event.data.object) || {};
+  const md = pi.metadata || {};
+  if (!md.mc_cart_id && md.kind !== "first_service") return { ok: true, skipped: "not a sign-up payment" };
+  if (!pi.customer) return { ok: true, skipped: "no customer" };
+  const customer = await stripe("customers/" + pi.customer);
+  if (!customer || (customer.metadata || {}).source !== "cleanbins360-signup") return { ok: true, skipped: "not our customer" };
+  return closeCart({
+    customer, cartId: md.mc_cart_id || "", convertedAt: event.created,
+    amountCents: pi.amount_received != null ? pi.amount_received : pi.amount, reason: event.type,
+  });
+}
+
+// Authenticate the delivery. With STRIPE_WEBHOOK_SECRET set: Stripe's signature over the raw
+// body. Without it (or if the raw body can't be read): the original check, re-fetching the
+// event from Stripe by id, with a warning on every call until the secret is set.
+async function authenticate(req) {
+  const raw = await readRawBody(req);
+  const secret = process.env.STRIPE_WEBHOOK_SECRET || "";
+  if (secret && raw != null) {
+    const v = verifyStripeSignature(raw, req.headers["stripe-signature"], secret);
+    if (!v.ok) { log.warn("webhook.signature_invalid", { reason: v.reason }); return { error: 400, message: "invalid signature" }; }
+    try { return { event: JSON.parse(raw), via: "signature" }; }
+    catch (e) { return { error: 400, message: "bad json" }; }
+  }
+  if (!secret) log.warn("webhook.signature_not_verified", { message: "STRIPE_WEBHOOK_SECRET is not set: falling back to re-fetching the event from Stripe. Set the secret to verify signatures." });
+  else log.error("webhook.raw_body_unavailable", { message: "STRIPE_WEBHOOK_SECRET is set but the raw body could not be read: falling back to re-fetching the event." });
+
+  let incoming;
+  try { incoming = raw != null ? JSON.parse(raw || "{}") : (typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {})); }
+  catch (e) { return { error: 400, message: "bad json" }; }
+  if (!incoming || !incoming.id) return { error: 400, message: "missing event id" };
+  try { return { event: await stripe("events/" + incoming.id), via: "refetch" }; }
+  catch (e) { return { error: 400, message: "event not found — not authentic" }; }
+}
+
+// Stripe webhook. Handles failed renewals + cancellations (emails the customer, alerts the
+// owner via OWNER_ALERT_EMAIL) and successful first payments (closes the abandoned cart).
+// Each event id is processed once: duplicates and redeliveries are answered without side effects.
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
-  let incoming;
-  try { incoming = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {}); }
-  catch { return res.status(400).json({ error: "bad json" }); }
-  if (!incoming || !incoming.id) return res.status(400).json({ error: "missing event id" });
+  const auth = await authenticate(req);
+  if (auth.error) return res.status(auth.error).json({ error: auth.message });
+  const event = auth.event;
+  if (!event || !event.id) return res.status(400).json({ error: "missing event id" });
 
-  // Verify authenticity
-  let event;
-  try { event = await stripe("events/" + incoming.id); }
-  catch { return res.status(400).json({ error: "event not found — not authentic" }); }
+  const claimed = await claim(event.id);
+  if (claimed === "done") return res.status(200).json({ received: true, duplicate: true });
+  if (claimed === "busy") return res.status(409).json({ error: "event is being processed" });
+
+  // ---- Payment succeeded: close the Mailchimp abandoned cart ----
+  // Mailchimp failing here must not be swallowed: the reminder would still go out. So the
+  // claim is released and Stripe is asked to retry (500). Nothing else runs for this event
+  // type, so a retry cannot duplicate any email.
+  if (event.type === "payment_intent.succeeded") {
+    let cart;
+    try { cart = await handlePaymentSucceeded(event); }
+    catch (e) { cart = { ok: false, error: String((e && e.message) || e).slice(0, 200) }; }
+    if (!cart.ok) {
+      log.error("webhook.close_cart_failed", { eventId: event.id, ...cart });
+      await release(event.id);
+      return res.status(500).json({ received: true, handled: false, retry: true });
+    }
+    await complete(event.id);
+    log.info("webhook.payment_succeeded", { eventId: event.id, ...cart });
+    return res.status(200).json({ received: true, type: event.type, cart });
+  }
 
   // What the Mailchimp step did, returned to Stripe so it shows in the dashboard's webhook
   // delivery log (Developers > Webhooks > event > Response). Outcome only, no personal data.
@@ -127,9 +190,12 @@ export default async function handler(req, res) {
       }
     }
 
+    await complete(event.id);
     return res.status(200).json({ received: true, type: event.type, ...(mailchimp ? { mailchimp } : {}) });
   } catch (e) {
-    // 200 so Stripe doesn't retry forever on our own processing error
+    // 200 so Stripe doesn't retry forever on our own processing error. Marked done as well:
+    // part of it may have run (an email sent), and a redelivery must not repeat that part.
+    await complete(event.id);
     return res.status(200).json({ received: true, handled: false });
   }
 }

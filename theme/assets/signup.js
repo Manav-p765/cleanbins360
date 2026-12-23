@@ -393,8 +393,15 @@
 
   // ---- Abandoned-cart: capture the lead as soon as we have an email ----
   // (Details + Payment are one step now, so we no longer wait for a step change.)
+  // After that, only MATERIAL changes (plan, bins, phone, the SMS box) are sent again, and
+  // debounced, because each cart update in Mailchimp may restart the reminder's timer.
   var emailField = form.querySelector('input[name="email"]');
   if (emailField) emailField.addEventListener('blur', function () { if (emailField.value) trackLead(); });
+  var smsBox = document.getElementById('sms-consent');
+  var smsBlock = document.getElementById('sms-consent-block');
+  // Staff typing on a call can't tick a consent box for the customer, so it isn't shown.
+  if (phoneMode && smsBlock) { smsBlock.hidden = true; if (smsBox) smsBox.checked = false; }
+  if (smsBox) smsBox.addEventListener('change', function () { scheduleLeadSync(); });
 
   // ---- Phone: US format as you type -> (555) 123-4567. Digits only are sent to the backend. ----
   function phoneDigits(v) {
@@ -409,6 +416,7 @@
     return '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + (d.length > 6 ? '-' + d.slice(6) : '');
   }
   var phoneField = form.querySelector('input[name="phone"]');
+  if (phoneField) phoneField.addEventListener('change', function () { scheduleLeadSync(); });
   if (phoneField) phoneField.addEventListener('input', function () {
     var atEnd = phoneField.selectionStart === phoneField.value.length;
     phoneField.value = fmtUsPhone(phoneField.value);
@@ -514,6 +522,7 @@
       var v = (parseInt(input.value, 10) || 2) + parseInt(btn.getAttribute('data-bins'), 10);
       input.value = Math.max(min, Math.min(20, v));
       refreshPlanPrices(); refreshSummary();
+      scheduleLeadSync();
     });
   });
   // The browser restores the previous value on a back/reload, so normalise it on load too.
@@ -526,6 +535,7 @@
       var input = document.getElementById('bin-count');
       if ((parseInt(input.value, 10) || 2) < 2) input.value = 2;
       refreshPlanPrices(); refreshSummary();
+      scheduleLeadSync();
     });
   });
 
@@ -603,18 +613,42 @@
     el.textContent = msg;
   }
 
-  // ---- Abandoned-cart lead capture (fires when user reaches the payment step) ----
-  var leadTracked = false;
-  function trackLead() {
-    if (!BACKEND || leadTracked) return;
+  // ---- Abandoned-cart lead capture + Mailchimp cart sync ----
+  // The first call happens once there is an email; later calls only when the material key
+  // changes. Staff phone sign-ups keep the original single call and never sync a cart.
+  var lastLeadKey = '', leadTimer = null;
+  function leadPayload() {
     var fd = new FormData(form);
-    var email = fd.get('email');
-    if (!email) return;
-    leadTracked = true;
+    var ph = phoneDigits(fd.get('phone'));
+    var p = { email: String(fd.get('email') || '').trim(), first_name: fd.get('first_name'), last_name: fd.get('last_name'),
+      plan: plan(), bins: bins(), phone: ph.length === 10 ? ph : '' };
+    if (phoneMode) { p.no_cart_sync = true; return p; }
+    if (smsBox && smsBlock) {
+      p.sms = !!smsBox.checked;
+      p.sms_consent_version = smsBlock.getAttribute('data-sms-version') || '';
+    }
+    return p;
+  }
+  function trackLead(isResync) {
+    if (!BACKEND) return;
+    var p = leadPayload();
+    if (!p.email) return;
+    var key = phoneMode ? 'staff' : [p.email.toLowerCase(), p.plan, p.bins, p.phone, p.sms ? 1 : 0].join('|');
+    if (key === lastLeadKey) return;
+    // A re-sync of an edit for the same email must not move the lead's updated_at (the
+    // abandoned-email timer). A different email is a new lead, so it counts as a first capture.
+    if (isResync === true && lastLeadKey && lastLeadKey.split('|')[0] === key.split('|')[0]) p.resync = true;
+    lastLeadKey = key;
     fetch(BACKEND + '/api/track-lead', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email, first_name: fd.get('first_name'), plan: plan(), bins: bins() })
-    }).catch(function () { leadTracked = false; });
+      body: JSON.stringify(p)
+    }).catch(function () { lastLeadKey = ''; });
+  }
+  // Material edits after the first capture: wait for the customer to settle, then send once.
+  function scheduleLeadSync() {
+    if (phoneMode || !lastLeadKey) return;
+    clearTimeout(leadTimer);
+    leadTimer = setTimeout(function () { trackLead(true); }, 2000);
   }
 
   if (PK && window.Stripe) {
@@ -766,6 +800,32 @@
   if (mRef) {
     var refInput = document.getElementById('referral-code');
     if (refInput) refInput.value = decodeURIComponent(mRef[1]).trim().toUpperCase();
+  }
+
+  // ---- Reopen a cart from the reminder link: /pages/signup?cart=<token> ----
+  // The token is removed from the address bar straight away (so it isn't kept in history or
+  // passed on as a referrer). Only plan, bins, first name and email come back; never the
+  // address or phone, and never the SMS box: consent is always ticked by the customer.
+  var mCart = location.search.match(/[?&]cart=([A-Za-z0-9_-]{22})(?=&|$)/);
+  if (mCart && BACKEND && !phoneMode) {
+    try {
+      var rest = location.search.replace(/([?&])cart=[^&]*(&|$)/, function (m, a, b) { return b ? a : ''; });
+      history.replaceState(history.state, '', location.pathname + (rest === '?' ? '' : rest) + location.hash);
+    } catch (e) {}
+    fetch(BACKEND + '/api/track-lead', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'resume', cart: mCart[1] })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok) return;
+      var radio = d.plan ? form.querySelector('input[name="plan"][value="' + String(d.plan).replace(/[^a-z]/g, '') + '"]') : null;
+      if (radio && !radio.disabled) radio.checked = true;
+      var binInput = document.getElementById('bin-count');
+      if (binInput && d.bins) binInput.value = Math.max(2, Math.min(20, parseInt(d.bins, 10) || 2));
+      var fn = form.querySelector('input[name="first_name"]');
+      if (fn && !fn.value && d.first_name) fn.value = d.first_name;
+      if (emailField && !emailField.value && d.email) emailField.value = d.email;
+      refreshPlanPrices(); refreshSummary();
+    }).catch(function () { /* the form still works from scratch */ });
   }
 
   refreshPlanPrices();

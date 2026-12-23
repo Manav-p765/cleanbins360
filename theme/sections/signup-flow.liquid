@@ -110,6 +110,20 @@
             <div class="field"><label>Email *</label><input type="email" name="email" required></div>
             <div class="field"><label>Cell phone * <small>(for text alerts)</small></label><input type="tel" name="phone" id="phone" inputmode="numeric" autocomplete="tel-national" maxlength="14" pattern="\(\d{3}\) \d{3}-\d{4}" title="Enter a 10-digit US phone number" placeholder="(555) 123-4567" required></div>
           </div>
+          {%- comment -%}
+            SMS consent for the abandoned-cart reminder. Unticked and optional: texting is a
+            separate permission from giving a number. The backend records which version of this
+            text was shown (backend/lib/sms-consent.js holds the same words, and a test fails if
+            the two drift apart). To change the wording, add a new version there, then edit both
+            the text and data-sms-version here. Hidden on staff phone sign-ups.
+          {%- endcomment -%}
+          <div class="signup__sms" id="sms-consent-block" data-sms-version="2026-12-cart-v2" style="margin:2px 0 16px">
+            <label class="checkbox" for="sms-consent" style="align-items:flex-start">
+              <input type="checkbox" id="sms-consent" name="sms_consent" value="1" style="margin-top:4px">
+              <span>Text me my cart link if I don't finish signing up, plus service reminders</span>
+            </label>
+            <p class="signup__hint" style="font-size:.8rem;margin-top:4px">By checking this box, you agree to receive automated text messages from Clean Bins 360 at the number provided, including reminders about items left in your cart, service reminders and occasional offers. Consent is not a condition of purchase. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to cancel, HELP for help. See our <a href="/pages/terms" target="_blank" rel="noopener">Terms</a> and <a href="/pages/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
+          </div>
           <div class="field" id="password-field">
             <label>Create a password * <small>(to log in &amp; manage your account)</small></label>
             <input type="password" name="password" id="password-input" minlength="6" autocomplete="new-password" required>
