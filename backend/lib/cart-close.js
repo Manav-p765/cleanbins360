@@ -17,10 +17,15 @@ export async function closeCart({ customer, cartId, convertedAt, amountCents, re
 
   const d = await deleteCart(id);
   if (!d.ok) return { ok: false, step: "mailchimp_delete", cartId: id ? "present" : "none" };
+  // Carts of retired tokens still waiting to be deleted go too; any failure means retry.
+  for (const old of cart.pd || []) {
+    const r = await deleteCart(old);
+    if (!r.ok) return { ok: false, step: "mailchimp_delete_retired" };
+  }
 
   const updates = {};
   if (meta[MD.token]) updates[MD.token] = "";                         // "" removes the key: link dead
-  if (cart.st !== "converted") updates[MD.cart] = JSON.stringify({ at: cart.at || 0, st: "converted", sig: "", cp: cart.cp || 0 });
+  if (cart.st !== "converted" || (cart.pd || []).length) updates[MD.cart] = JSON.stringify({ at: cart.at || 0, st: "converted", sig: "", cp: cart.cp || 0, pd: [] });
   // Converted timestamp and amount: written once, by the first event that gets here.
   if (convertedAt && !meta[MD.converted]) {
     updates[MD.converted] = JSON.stringify({ at: convertedAt, amount: amountCents != null ? amountCents / 100 : null, via: reason || "" });

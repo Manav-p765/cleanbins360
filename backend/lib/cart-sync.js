@@ -4,7 +4,8 @@
 //   mc_cart_token  the cart's ID in Mailchimp AND the secret in the recovery link. 128 random
 //                  bits. Its own key so it can be found with Stripe search. Removed (set to "")
 //                  once the purchase completes, which invalidates the link.
-//   mc_cart        JSON {at: issued, st: open|deleted|revoked|converted, sig, cp}
+//   mc_cart        JSON {at: issued, st: new|open|deleted|revoking|revoked|converted, sig, cp,
+//                  pd: [old tokens whose Mailchimp cart still has to be deleted]}
 //   sms_consent    JSON {v: yes|no, ver: disclosure version, at, phone (E.164), n, revoked_at?}
 //                  (n counts changes, so "the contact has this consent" is exact even when two
 //                  changes land in the same second)
@@ -64,7 +65,9 @@ export function consentRecord(prev, { asked, smsYes, version, phoneE164, now }) 
   }
   if (!prev || prev.v === "yes") {
     const rec = { v: "no", ver: isAcceptedVersion(version) ? version : "", at: now, n };
-    if (wasYes) rec.revoked_at = now;
+    // Remember the number consent was last given for, so re-consenting with another number
+    // later still kills any link already texted to this one.
+    if (wasYes) { rec.revoked_at = now; rec.last_phone = prev.phone; }
     return { record: rec, changed: true, revoked: wasYes };
   }
   return { record: prev, changed: false, revoked: false };
@@ -84,23 +87,26 @@ export function prepareLead(prevMeta, { smsAsked, smsYes, consentVersion, phoneE
 
   let token = meta[MD.token] || "";
   let issued = Number(prevCart.at) || 0;
-  let expiredToken = "";
+  let retire = false;
   if (prevCart.st !== "converted") {
-    if (token && issued && t - issued > TOKEN_TTL_SEC) { expiredToken = token; token = ""; }
-    // Consent moved to a different number: any link already texted to the old number must die,
-    // so the old cart is deleted (expiredToken path) and a fresh token is issued.
+    if (token && issued && t - issued > TOKEN_TTL_SEC) retire = true;
+    // Consent now for a different number than it was last given for (even with an untick in
+    // between): any link already texted to the old number must die.
     const prevConsent = readJson(meta, MD.consent);
-    if (token && c.changed && c.record && c.record.v === "yes" && prevConsent && prevConsent.v === "yes" && prevConsent.phone !== c.record.phone) {
-      expiredToken = token; token = "";
-    }
-    if (!token) {
+    const lastPhone = prevConsent ? (prevConsent.v === "yes" ? prevConsent.phone : prevConsent.last_phone) : "";
+    if (token && c.changed && c.record && c.record.v === "yes" && lastPhone && lastPhone !== c.record.phone) retire = true;
+    if (retire || !token) {
+      // The old token is kept in pd until its Mailchimp cart is really deleted (retried on
+      // every sync and at payment), so a failed delete can never orphan a cart.
+      const pd = (prevCart.pd || []).concat(retire && token ? [token] : []).slice(-10);
       token = newCartToken(); issued = t;
       updates[MD.token] = token;
-      // A fresh token is a fresh cart: forget the old cart's state (a revocation is kept).
-      updates[MD.cart] = JSON.stringify({ at: issued, st: prevCart.st === "revoked" ? "revoked" : "new", sig: "", cp: 0 });
+      // A fresh token is a fresh cart; a revocation (done or still pending) carries over.
+      const st = prevCart.st === "revoked" || prevCart.st === "revoking" ? prevCart.st : "new";
+      updates[MD.cart] = JSON.stringify({ at: issued, st, sig: "", cp: 0, pd });
     }
   }
-  return { updates, ctx: { token, expiredToken, consent: c.record, revoked: c.revoked, now: t } };
+  return { updates, ctx: { token, consent: c.record, revoked: c.revoked, now: t } };
 }
 
 // Step 2: one sync of a lead's cart to Mailchimp. `meta` is the customer's metadata AFTER
@@ -117,12 +123,18 @@ export async function syncLeadCart(input) {
   const c = { record: ctx.consent, revoked: ctx.revoked };
   const consentYes = !!(c.record && c.record.v === "yes");
   const token = ctx.token;
-  if (ctx.expiredToken) {
-    const d = await deleteCart(ctx.expiredToken);
-    result.actions.push({ expiredDelete: d.ok });
-  }
+  const cart = { at: Number(prevCart.at) || ctx.now, st: prevCart.st || "new", sig: prevCart.sig || "", cp: prevCart.cp || 0, pd: prevCart.pd || [] };
 
-  const cart = { at: Number(prevCart.at) || ctx.now, st: prevCart.st || "new", sig: prevCart.sig || "", cp: prevCart.cp || 0 };
+  // Carts of retired tokens: delete; keep any that failed for the next sync.
+  if (cart.pd.length) {
+    const left = [];
+    for (const old of cart.pd) {
+      const d = await deleteCart(old);
+      if (!d.ok) left.push(old);
+    }
+    result.actions.push({ retiredDeleted: cart.pd.length - left.length, retiredPending: left.length });
+    cart.pd = left;
+  }
 
   // Ticked, then unticked: Mailchimp's API can't record an SMS opt-out, so make sure no cart
   // exists to trigger a text, take the consent tag off, and flag it for a manual unsubscribe.
@@ -135,8 +147,9 @@ export async function syncLeadCart(input) {
       const d = await deleteCart(token);
       const t = await removeSmsTag(email);
       result.actions.push({ revokedDelete: d.ok, untag: t.ok });
-      cart.st = d.ok && t.ok ? "revoked" : "revoking";
-      if (cart.st === "revoking") log.error("sms_consent.revocation_cleanup_failed", { customerId, deleted: d.ok, untagged: t.ok });
+      // Done only when this cart AND every retired cart are gone.
+      cart.st = d.ok && t.ok && !cart.pd.length ? "revoked" : "revoking";
+      if (cart.st === "revoking") log.error("sms_consent.revocation_cleanup_failed", { customerId, deleted: d.ok, untagged: t.ok, retiredPending: cart.pd.length });
     } else {
       cart.st = "revoked";
     }

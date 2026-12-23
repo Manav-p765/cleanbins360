@@ -102,7 +102,11 @@ test("prepareLead reuses a fresh token and replaces one older than 30 days", () 
   assert.equal(fresh.updates[MD.token], undefined);
   const old = prepareLead({ [MD.token]: "A".repeat(22), [MD.cart]: JSON.stringify({ at: now - 31 * 86400, st: "open" }) }, { smsAsked: false, now });
   assert.notEqual(old.ctx.token, "A".repeat(22));
-  assert.equal(old.ctx.expiredToken, "A".repeat(22));
+  // The old token is kept for deletion until its cart is really gone.
+  assert.deepEqual(JSON.parse(old.updates[MD.cart]).pd, ["A".repeat(22)]);
+  // A pending revocation survives the new token.
+  const revoking = prepareLead({ [MD.token]: "B".repeat(22), [MD.cart]: JSON.stringify({ at: now - 31 * 86400, st: "revoking" }) }, { smsAsked: false, now });
+  assert.equal(JSON.parse(revoking.updates[MD.cart]).st, "revoking");
 });
 
 test("metadata limit guard counts keys after the write", () => {

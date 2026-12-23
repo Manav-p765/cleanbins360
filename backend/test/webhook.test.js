@@ -122,6 +122,18 @@ test("a redelivery while the first attempt is still running gets 409 (Stripe ret
   assert.equal(world.mcCalls().length, 0);
 });
 
+test("payment also deletes carts of retired tokens; a failure there means retry", async () => {
+  const OLD = "OldOldOldOldOldOldOld_";
+  world.mc.carts[OLD] = { id: OLD, lines: [] };
+  const m = world.stripe.customers[cust.id].metadata;
+  m.mc_cart = JSON.stringify(Object.assign(JSON.parse(m.mc_cart), { pd: [OLD] }));
+  const res = await deliver(piEvent("evt_pd"));
+  assert.equal(res.statusCode, 200);
+  assert.equal(world.mc.carts[OLD], undefined);
+  assert.equal(world.mc.carts[TOKEN], undefined);
+  assert.deepEqual(JSON.parse(world.stripe.customers[cust.id].metadata.mc_cart).pd, []);
+});
+
 test("bad or missing signature is rejected with no side effects", async () => {
   const bad = await deliver(piEvent("evt_bad"), { secret: "whsec_wrong" });
   assert.equal(bad.statusCode, 400);

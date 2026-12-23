@@ -214,6 +214,32 @@ test("revocation cleanup that fails is retried on the next sync until the cart i
   assert.equal(JSON.parse(onlyCustomer().metadata.mc_cart).st, "revoked");
 });
 
+test("consent at A, untick, re-tick at B: the link texted to A dies", async () => {
+  await post(lead());
+  const tokenA = onlyCustomer().metadata.mc_cart_token;
+  await post(lead({ sms: false, resync: true }));
+  await post(lead({ phone: "8055550123", resync: true }));
+  const tokenB = onlyCustomer().metadata.mc_cart_token;
+  assert.notEqual(tokenB, tokenA);
+  assert.equal(world.mc.carts[tokenA], undefined);
+  assert.ok(world.mc.carts[tokenB]);
+  assert.equal((await post({ action: "resume", cart: tokenA })).body.status, "expired");
+});
+
+test("a retired token's cart that fails to delete is retried until it is gone", async () => {
+  await post(lead());
+  const tokenA = onlyCustomer().metadata.mc_cart_token;
+  // Number changes while Mailchimp rejects every call: the old cart can't be deleted yet.
+  world.mc.fail = { status: 503, times: 1000 };
+  await post(lead({ phone: "8055550123", resync: true }));
+  assert.ok(world.mc.carts[tokenA], "old cart should still exist while Mailchimp is down");
+  assert.deepEqual(JSON.parse(onlyCustomer().metadata.mc_cart).pd, [tokenA]);
+  world.mc.fail = null;
+  await post(lead({ phone: "8055550123", bins: 4, resync: true }));
+  assert.equal(world.mc.carts[tokenA], undefined);
+  assert.deepEqual(JSON.parse(onlyCustomer().metadata.mc_cart).pd, []);
+});
+
 test("revoked carts cannot be reopened from the link", async () => {
   await post(lead());
   const token = onlyCustomer().metadata.mc_cart_token;
