@@ -54,3 +54,10 @@ test("--apply with the Preview URL creates a new endpoint and never updates Prod
   assert.deepEqual(writes, ["FETCH POST https://api.stripe.com/v1/webhook_endpoints"]);
   assert.ok(!r.out.includes("we_prod"), "touched the Production endpoint");
 });
+
+test("a bypass secret in the URL is never printed", () => {
+  const r = run([PREVIEW + "?x-vercel-protection-bypass=s3cretBypassValue123"]);
+  assert.equal(r.code, 0);
+  assert.ok(!r.out.replace(/^FETCH .*$/gm, "").includes("s3cretBypassValue123"), r.out);
+  assert.match(r.out, /x-vercel-protection-bypass=\*\*\*/);
+});

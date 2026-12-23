@@ -32,8 +32,11 @@ async function stripe(path, method = "GET", params) {
   return json;
 }
 
+// The URL may carry a secret (x-vercel-protection-bypass): print it with every query value masked.
+const shownUrl = URL.replace(/([?&][^=&#]+=)[^&#]*/g, "$1***");
+
 (async () => {
-  console.log("mode:", /_test_/.test(SK) ? "TEST" : "LIVE", "| url:", URL, "|", APPLY ? "APPLYING" : "PREVIEW (add --apply)");
+  console.log("mode:", /_test_/.test(SK) ? "TEST" : "LIVE", "| url:", shownUrl, "|", APPLY ? "APPLYING" : "PREVIEW (add --apply)");
   const existing = await stripe("webhook_endpoints?limit=100");
   const found = (existing.data || []).find((e) => e.url === URL);
   const params = { url: URL };
