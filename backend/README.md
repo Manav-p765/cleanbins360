@@ -95,9 +95,12 @@ The disclosure text for each version lives in `lib/sms-consent.js`.
 
 Checked against Mailchimp's docs and OpenAPI spec (Audiences BETA, Dec 2026):
 
-- The contact is sent to `POST /audiences/{id}/contacts?data_mode=live` with
-  `sms_channel: { sms_phone: "+1…", marketing_consent: { status } }`, `update_existing: true`,
-  and the `Checkout SMS Consent` tag. The email channel carries no consent, so email status is untouched.
+- The contact is looked up by email hash first. **New:** `POST /audiences/{id}/contacts?data_mode=live`
+  with `sms_channel: { sms_phone: "+1…", marketing_consent: { status } }`, the `Checkout SMS Consent`
+  tag, and email consent `unknown` (non-subscribed; Mailchimp requires a value). **Existing:**
+  `PATCH /audiences/{id}/contacts/{contact_id}` with `sms_channel` and the tag only, so email
+  status is never touched. Already SMS-subscribed on that number: only the tag is added. Number on
+  a contact with a different email: nothing is changed and `mailchimp_cart.failed` is logged.
 - **Double opt-in audience + `consented`** (the default): the contact becomes **pending** until
   they confirm through Mailchimp's own confirmation message. Until then they are not
   SMS-subscribed, so the reminder may not reach someone who hasn't confirmed within 2 hours.

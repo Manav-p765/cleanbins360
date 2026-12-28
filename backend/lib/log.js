@@ -12,6 +12,8 @@ const PII_KEY_RE = /(email|phone|first_name|last_name|fname|lname|name)$/i;
 // The cart token doubles as the secret in the reminder link (it reopens a pre-filled cart), so
 // it is masked wherever it appears: in a Mailchimp path, a link, or as a cart id.
 const CART_TOKEN_IN_TEXT_RE = /([?&]cart=|\/carts\/)[A-Za-z0-9_-]{22}(?![A-Za-z0-9_-])/g;
+// Hashed emails / phones in a Mailchimp contact path: a phone hash is easily reversed.
+const CONTACT_HASH_RE = /\b(email|sms):[a-f0-9]{32,64}\b/g;
 const CART_TOKEN_RE = /^[A-Za-z0-9_-]{22}$/;
 
 export function maskEmail(v) {
@@ -27,7 +29,7 @@ export function maskPhone(v) {
 }
 
 function maskString(s) {
-  return String(s).replace(CART_TOKEN_IN_TEXT_RE, "$1[redacted]").replace(EMAIL_RE, maskEmail).replace(PHONE_RE, maskPhone);
+  return String(s).replace(CART_TOKEN_IN_TEXT_RE, "$1[redacted]").replace(CONTACT_HASH_RE, "$1:[redacted]").replace(EMAIL_RE, maskEmail).replace(PHONE_RE, maskPhone);
 }
 
 export function redact(value, key, depth) {

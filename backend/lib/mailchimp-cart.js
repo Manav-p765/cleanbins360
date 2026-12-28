@@ -6,7 +6,9 @@
 // retry a failed delete; the signup form just carries on).
 //
 // Request shapes follow Mailchimp's published OpenAPI spec (checked Dec 2026):
-//   POST   /audiences/{audience_id}/contacts            (Audiences BETA "Add Contact")
+//   POST   /audiences/{audience_id}/contacts               (Audiences BETA "Add Contact")
+//   GET    /audiences/{audience_id}/contacts/{email:md5 | sms:sha256}
+//   PATCH  /audiences/{audience_id}/contacts/{contact_id}
 //   GET    /ecommerce/stores/{store_id}/carts/{cart_id}
 //   POST   /ecommerce/stores/{store_id}/carts
 //   PATCH  /ecommerce/stores/{store_id}/carts/{cart_id}
@@ -48,7 +50,19 @@ function fail(step, e) {
 // ---- Contact (SMS consent) -------------------------------------------------------------
 // Only ever called when the customer TICKED the SMS box and gave a valid number. Without
 // consent this is not called at all, so no SMS channel, phone or consent value is sent.
-// The email channel carries no marketing_consent, so an existing email status is untouched.
+//
+// Email consent is never changed on a contact that exists:
+//   not in the audience  -> POST. Mailchimp requires an email consent value here, so it gets
+//                           "unknown" (non-subscribed): nobody agreed to marketing email.
+//   already there        -> PATCH with sms_channel and the tag only, no email_channel at all.
+//                           This includes the non-subscribed contact Mailchimp creates by itself
+//                           from a cart, when an earlier contact call failed.
+// The POST does NOT use update_existing: that also matches on phone, so it could write "unknown"
+// over the email consent of a subscriber. If the contact appears in between, the POST fails and
+// the next sync finds it and PATCHes.
+const md5 = (s) => crypto.createHash("md5").update(s).digest("hex");
+const sha256 = (s) => crypto.createHash("sha256").update(s).digest("hex");
+
 export async function upsertSmsContact({ email, phoneE164, capturedAt }) {
   const cfg = mailchimpConfig();
   if (!cfg.audienceId) return fail("contact", new Error("MAILCHIMP_AUDIENCE_ID not set"));
@@ -56,19 +70,38 @@ export async function upsertSmsContact({ email, phoneE164, capturedAt }) {
   if (!status) return fail("contact", new Error("MAILCHIMP_SMS_CONSENT_STATUS must be consented or confirmed"));
   if (!email || !phoneE164) return fail("contact", new Error("email and phone required"));
 
+  const clean = String(email).trim().toLowerCase();
   const consent = { status };
   // The spec accepts captured_at for SMS only with "confirmed".
   if (status === "confirmed" && capturedAt) consent.captured_at = new Date(capturedAt * 1000).toISOString();
-  const body = {
-    email_channel: { email: String(email).trim().toLowerCase() },
-    sms_channel: { sms_phone: phoneE164, marketing_consent: consent },
-    tags: [SMS_TAG],          // append-only
-    update_existing: true,    // update instead of a conflict error when the contact exists
-  };
+  const sms_channel = { sms_phone: phoneE164, marketing_consent: consent };
+  const tags = [SMS_TAG];          // append-only
+  const base = "audiences/" + cfg.audienceId + "/contacts";
+  const live = "?data_mode=live";  // so Mailchimp runs its opt-in workflow for this change
   try {
-    // live mode so Mailchimp runs its opt-in workflow (double opt-in confirmation) for this change.
-    const r = await mailchimpRequest("POST", "audiences/" + cfg.audienceId + "/contacts?data_mode=live", body);
-    return { ok: true, dryRun: !!r.dryRun, consentStatus: status };
+    const found = await mailchimpRequest("GET", base + "/email:" + md5(clean), null, { allow404: true });
+    if (!found.dryRun && !found.notFound) {
+      const c = found.data || {};
+      if (!c.id) return fail("contact", new Error("existing contact has no id"));
+      const sms = c.sms_channel || {};
+      // Already SMS-subscribed on this number: only add the tag. Sending "consented" again
+      // could put a confirmed subscriber back to pending.
+      const subscribed = sms.sms_phone === phoneE164 && (sms.effective_subscription_status || {}).value === "subscribed";
+      await mailchimpRequest("PATCH", base + "/" + encodeURIComponent(c.id) + live, subscribed ? { tags } : { sms_channel, tags });
+      return { ok: true, updated: true, alreadySubscribed: subscribed, consentStatus: status };
+    }
+    // The number may sit on a contact with another email. The form is public, so typing a
+    // number must not change someone else's contact: leave it alone and say so.
+    if (!found.dryRun) {
+      const byPhone = await mailchimpRequest("GET", base + "/sms:" + sha256(phoneE164), null, { allow404: true });
+      if (!byPhone.notFound) return fail("contact", new Error("phone already belongs to another contact"));
+    }
+    const r = await mailchimpRequest("POST", base + live, {
+      email_channel: { email: clean, marketing_consent: { status: "unknown" } },
+      sms_channel,
+      tags,
+    });
+    return { ok: true, created: true, dryRun: !!r.dryRun, consentStatus: status };
   } catch (e) { return fail("contact", e); }
 }
 

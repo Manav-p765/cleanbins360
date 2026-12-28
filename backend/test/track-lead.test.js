@@ -37,15 +37,14 @@ test("SMS consent given: contact with SMS consent, then cart, with the right pay
   const token = c.metadata.mc_cart_token;
   assert.match(token, /^[A-Za-z0-9_-]{22}$/);
 
-  // Contact: E.164 phone, SMS consent, live mode, upsert.
+  // Contact: E.164 phone, SMS consent, live mode. New contact: email "unknown", never subscribed.
   assert.equal(world.mc.contacts.length, 1);
   assert.deepEqual(world.mc.contacts[0], {
-    email_channel: { email: "jane@example.com" },
+    email_channel: { email: "jane@example.com", marketing_consent: { status: "unknown" } },
     sms_channel: { sms_phone: "+18189252467", marketing_consent: { status: "consented" } },
     tags: ["Checkout SMS Consent"],
-    update_existing: true,
   });
-  const contactCall = world.mcCalls().find((x) => /\/audiences\/aud_test\/contacts/.test(x.url));
+  const contactCall = world.mcCalls().find((x) => x.method === "POST" && /\/audiences\/aud_test\/contacts/.test(x.url));
   assert.match(contactCall.url, /^https:\/\/us19\.api\.mailchimp\.com\/3\.0\/audiences\/aud_test\/contacts\?data_mode=live$/);
 
   // Cart: our token as its id, Stripe customer as customer id, list price for 3 bins ($45 + $15).
@@ -138,6 +137,54 @@ test("a tick without a valid phone or with an unknown disclosure version is not 
   assert.equal(world.mc.contacts.length, 0);
 });
 
+// ---- Existing contacts: email consent is never sent, so it can never change ----
+for (const [name, emailConsent] of [["subscriber stays subscribed", "confirmed"], ["unsubscribed stays unsubscribed", "denied"], ["non-subscribed stays non-subscribed", "unknown"]]) {
+  test("existing contact: " + name, async () => {
+    const p = world.addPerson({ email: "jane@example.com", emailConsent });
+    await post(lead());
+    assert.equal(p.emailConsent, emailConsent);
+    assert.equal(p.phone, "+18189252467");
+    assert.equal(p.smsConsent, "consented");
+    assert.deepEqual(world.mc.contacts, [{   // exact body: no email_channel
+      sms_channel: { sms_phone: "+18189252467", marketing_consent: { status: "consented" } }, tags: ["Checkout SMS Consent"],
+    }]);
+    const patch = world.mcCalls().find((x) => x.method === "PATCH" && /\/contacts\//.test(x.url));
+    assert.match(patch.url, /\/contacts\/contact_1\?data_mode=live$/);
+    assert.ok(!world.mcCalls().some((x) => x.method === "POST" && /\/contacts/.test(x.url)));
+    assert.equal(Object.keys(world.mc.carts).length, 1);
+  });
+}
+
+test("already SMS-subscribed on this number: only the tag is added, never back to pending", async () => {
+  const p = world.addPerson({ email: "jane@example.com", emailConsent: "confirmed", phone: "+18189252467", smsConsent: "confirmed" });
+  await post(lead());
+  assert.deepEqual(world.mc.contacts, [{ tags: ["Checkout SMS Consent"] }]);
+  assert.equal(p.smsConsent, "confirmed");
+});
+
+test("the number belongs to a contact with another email: that contact is not touched", async () => {
+  const p = world.addPerson({ email: "owner@example.com", emailConsent: "confirmed", phone: "+18189252467", smsConsent: "confirmed" });
+  const before = JSON.stringify(p);
+  const res = await post(lead());
+  assert.equal(res.body.ok, true);
+  assert.equal(JSON.stringify(p), before);
+  assert.equal(world.mc.contacts.length, 0);
+  assert.ok(logs.events().some((e) => e.event === "mailchimp_cart.failed" && /another contact/.test(e.error)));
+});
+
+test("contact call failed and the cart created a non-subscribed contact: the next sync adds SMS to it", async () => {
+  world.mc.fail = { status: 400, times: 1 };   // only the contact lookup fails; the cart goes through
+  await post(lead());
+  assert.equal(world.mc.people.length, 1);
+  assert.equal(world.mc.people[0].phone, undefined);
+  await post(lead());
+  assert.equal(world.mc.people.length, 1);
+  assert.equal(world.mc.people[0].emailConsent, "unknown");
+  assert.equal(world.mc.people[0].smsConsent, "consented");
+  assert.equal(world.mc.contacts[0].email_channel, undefined);
+  assert.ok(!/(email|sms):[a-f0-9]{32}/.test(logs.lines.join("\n")), "contact hash leaked into the log");
+});
+
 test("SMS consent status can be set to confirmed (single opt-in audiences) and then carries captured_at", async () => {
   process.env.MAILCHIMP_SMS_CONSENT_STATUS = "confirmed";
   await post(lead());
@@ -199,6 +246,7 @@ test("box ticked then unticked: cart deleted, consent tag removed, never re-crea
   await post(lead({ sms: true, bins: 5 }));
   assert.ok(world.mc.carts[token]);
   assert.equal(world.mc.contacts.length, 2);
+  assert.equal(world.mc.contacts[1].email_channel, undefined);
 });
 
 test("revocation cleanup that fails is retried on the next sync until the cart is gone", async () => {
@@ -261,7 +309,7 @@ test("Mailchimp 5xx: checkout still succeeds, bounded retries, synced on the nex
   const res = await post(lead());
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.ok, true);
-  // contact: 1 + 2 retries, cart GET: 1 + 2 retries; nothing more.
+  // contact lookup: 1 + 2 retries, cart GET: 1 + 2 retries; nothing more.
   assert.equal(world.mcCalls().length, 6);
   assert.notEqual(JSON.parse(onlyCustomer().metadata.mc_cart).st, "open");
 
@@ -284,7 +332,7 @@ test("Mailchimp 400 (not retryable): one attempt per call, checkout still succee
   world.mc.fail = { status: 400, times: 1000 };
   const res = await post(lead());
   assert.equal(res.body.ok, true);
-  assert.equal(world.mcCalls().length, 2);   // contact once, cart GET once: no retries
+  assert.equal(world.mcCalls().length, 2);   // contact lookup once, cart GET once: no retries
 });
 
 test("flag off: no outbound Mailchimp call at all, the would-be request is logged", async () => {

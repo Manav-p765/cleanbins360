@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 // Test doubles for everything the backend talks to over fetch: Stripe, Mailchimp, Upstash,
 // Shopify. Each has small in-memory state and every call is recorded, so a test can assert
 // exactly what was (or wasn't) sent. Nothing here ever reaches the network.
@@ -42,7 +43,7 @@ function decodeForm(text) {
 export function createWorld() {
   const calls = [];
   const stripe = { customers: {}, events: {}, nextId: 1, paymentIntents: [], subscriptions: [] };
-  const mc = { carts: {}, contacts: [], fail: null, hang: false };   // fail: { status, times }
+  const mc = { carts: {}, contacts: [], people: [], fail: null, hang: false };   // fail: { status, times }
   const kv = {};
   const opts = { upstash: false };
 
@@ -106,6 +107,17 @@ export function createWorld() {
     return json(404, { error: { message: "unmocked stripe " + method + " " + p } });
   }
 
+  const hash = (alg, s) => crypto.createHash(alg).update(s).digest("hex");
+  const EFFECTIVE = { confirmed: "subscribed", consented: "pending", denied: "unsubscribed", unknown: "nonsubscribed" };
+  function addPerson(x) {
+    const y = Object.assign({ id: "contact_" + (mc.people.length + 1), tags: [] }, x);
+    mc.people.push(y);
+    return y;
+  }
+  const channel = (c) => ({ marketing_consent: { status: c }, effective_subscription_status: { value: EFFECTIVE[c] } });
+  const contactJson = (x) => ({ id: x.id, email_channel: { email: x.email, ...channel(x.emailConsent) },
+    ...(x.phone ? { sms_channel: { sms_phone: x.phone, ...channel(x.smsConsent) } } : {}) });
+
   async function mailchimpRoute(method, path, body, signal) {
     if (mc.hang) {
       return new Promise((resolve, reject) => {
@@ -115,10 +127,38 @@ export function createWorld() {
     if (mc.fail && mc.fail.times > 0) { mc.fail.times--; return json(mc.fail.status, { title: "Mocked failure", status: mc.fail.status, detail: "x" }); }
     const b = body ? JSON.parse(body) : null;
     const p = path.split("?")[0];
-    if (/^audiences\/[^/]+\/contacts$/.test(p) && method === "POST") { mc.contacts.push(b); return json(200, { id: "contact_1" }); }
+    // Contacts: `people` is the audience, `contacts` every write body that was accepted.
+    if (/^audiences\/[^/]+\/contacts$/.test(p) && method === "POST") {
+      if (!b.email_channel.marketing_consent) return json(400, { title: "Bad Request", detail: "Missing required property: email_channel.marketing_consent" });
+      const { email, marketing_consent } = b.email_channel;
+      if (mc.people.some((x) => x.email === email || (x.phone && x.phone === b.sms_channel.sms_phone))) return json(400, { title: "Contact Exists" });
+      const x = addPerson({ email, emailConsent: marketing_consent.status, phone: b.sms_channel.sms_phone, smsConsent: b.sms_channel.marketing_consent.status, tags: b.tags });
+      mc.contacts.push(b);
+      return json(200, contactJson(x));
+    }
+    const cm = p.match(/^audiences\/[^/]+\/contacts\/([^/]+)$/);
+    if (cm) {
+      const key = decodeURIComponent(cm[1]);
+      const x = mc.people.find((y) => method === "GET"
+        ? key === "email:" + hash("md5", y.email) || (y.phone && key === "sms:" + hash("sha256", y.phone)) : y.id === key);
+      if (!x) return json(404, { title: "Resource Not Found", status: 404 });
+      if (method === "PATCH") {
+        const ec = b.email_channel && b.email_channel.marketing_consent;
+        if (ec) x.emailConsent = ec.status;
+        if (b.sms_channel) { x.phone = b.sms_channel.sms_phone; x.smsConsent = b.sms_channel.marketing_consent.status; }
+        x.tags = [...new Set([...x.tags, ...(b.tags || [])])];
+        mc.contacts.push(b);
+      }
+      return json(200, contactJson(x));
+    }
     if (/^lists\/[^/]+\/members\/[^/]+\/tags$/.test(p)) return json(204);
     let m = p.match(/^ecommerce\/stores\/[^/]+\/carts$/);
-    if (m && method === "POST") { mc.carts[b.id] = JSON.parse(JSON.stringify(b)); return json(200, b); }
+    if (m && method === "POST") {
+      mc.carts[b.id] = JSON.parse(JSON.stringify(b));
+      // Like Mailchimp: a cart for an unknown email creates a non-subscribed contact.
+      if (!mc.people.some((x) => x.email === b.customer.email_address)) addPerson({ email: b.customer.email_address, emailConsent: "unknown" });
+      return json(200, b);
+    }
     m = p.match(/^ecommerce\/stores\/[^/]+\/carts\/([^/]+)$/);
     if (m) {
       const id = decodeURIComponent(m[1]);
@@ -171,7 +211,7 @@ export function createWorld() {
   }
 
   return {
-    calls, stripe, mc, kv, opts, fetch: fakeFetch,
+    addPerson, calls, stripe, mc, kv, opts, fetch: fakeFetch,
     mcCalls: () => calls.filter((c) => c.url.includes(MC_HOST)),
     stripeCalls: () => calls.filter((c) => c.url.startsWith("https://api.stripe.com/")),
     addCustomer(c) {
