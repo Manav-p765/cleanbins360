@@ -53,7 +53,7 @@ export function planReminder(audit, members, day) {
       const fields = { [FIELDS.date]: longDate(day), [FIELDS.plan]: row.plan, [FIELDS.amount]: (r.amountDue / 100).toFixed(2) };
       const tagged = m.tags.includes(tag);
       if (!m.fname) row.notes.push("no first name in Mailchimp, so the email says \u201cHi there\u201d");
-      ready.push({ ...row, fields, tagged, loaded: tagged && Object.keys(fields).every((k) => String((m.merge || {})[k] || "") === fields[k]) });
+      ready.push({ ...row, fname: m.fname, fields, tagged, loaded: tagged && Object.keys(fields).every((k) => String((m.merge || {})[k] || "") === fields[k]) });
     }
   }
   const ok = new Set(ready.map((r) => r.email));
@@ -106,4 +106,10 @@ Thank you for choosing Clean Bins 360. We look forward to keeping your bins spar
 
 ${january ? "Happy New Year!\n" : ""}Clean Bins 360`,
   };
+}
+
+// The email as one customer will read it: the same wording with Mailchimp's tags filled in.
+export function fillCopy(text, r) {
+  return text.replace("*|IF:FNAME|**|FNAME|**|ELSE:|*there*|END:IF|*", () => r.fname || "there")
+    .replace(/\*\|(\w+)\|\*/g, (all, k) => k in r.fields ? r.fields[k] : all);
 }

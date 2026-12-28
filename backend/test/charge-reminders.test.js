@@ -3,7 +3,7 @@ import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 Object.assign(process.env, { STRIPE_SECRET_KEY: "sk_test_x", MAILCHIMP_API_KEY: "k-us1", MAILCHIMP_LIST_ID: "L", AUTH_SECRET: "s", ADMIN_PASSWORD: "p" });
-const { planReminder, loadReminder, reminderCopy, chargeDay, validDay } = await import("../lib/charge-reminders.js");
+const { planReminder, loadReminder, reminderCopy, fillCopy, chargeDay, validDay } = await import("../lib/charge-reminders.js");
 const { default: admin } = await import("../api/admin.js");
 const { makeAdminSession } = await import("../lib/auth.js");
 
@@ -63,6 +63,15 @@ test("new-year lines only appear for January", () => {
   assert.doesNotMatch(reminderCopy("2027-04-01").body, /year/i);
 });
 
+test("the preview fills in every Mailchimp code, and falls back when there's no first name", () => {
+  const [r] = plan([row()], [member({ fname: "$& <i>" })]).ready, body = reminderCopy(DAY).body;
+  const out = fillCopy(body, r);
+  assert.match(out, /^Hi \$& <i>,/);
+  assert.match(out, /Clean Bins 360 Monthly Plan is scheduled[^]*Payment Date: January 1, 2027\nPayment Amount: \$65\.00\n/);
+  assert.ok(!out.includes("*|"));
+  assert.match(fillCopy(body, { ...r, fname: "" }), /^Hi there,/);
+});
+
 // ---- Through the real admin endpoint ----
 let calls, tags, merge;
 const hash = crypto.createHash("md5").update("a@x.com").digest("hex");
@@ -87,7 +96,7 @@ async function hit(url, body, authed = true) {
 }
 test("viewing the page writes nothing", async () => {
   const r = await hit("/api/admin?reminder=" + DAY);
-  assert.match(r.text, /1 of 1 customers can be emailed/);
+  assert.match(r.text, /of 1 customers charged that day/);
   assert.ok(!r.text.includes("A <b>"));
   assert.equal(calls.filter((c) => c.url.includes("mailchimp") && c.method !== "GET").length, 0);
 });
@@ -96,7 +105,7 @@ test("the button loads the details, and the page then shows them loaded", async 
   assert.match(decodeURIComponent(r.headers.Location), /reminder=2027-01-01&ok=Loaded 1 customer /);
   assert.deepEqual([tags, merge.CHGAMT], [[TAG], "65.00"]);
   assert.ok(!calls.some((c) => /campaigns|resend/.test(c.url) || (c.body || "").includes("status_if_new")));
-  assert.match((await hit("/api/admin?reminder=" + DAY)).text, /1 already loaded, 0 to load/);
+  assert.match((await hit("/api/admin?reminder=" + DAY)).text, /All 1 customers have their plan/);
 });
 test("the charges page links to it, and signed-out visitors get nothing", async () => {
   assert.match((await hit("/api/admin?charges=1")).text, /reminder=2027-01-01/);

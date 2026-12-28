@@ -14,7 +14,7 @@ import { NEW_PRICING, PRICING_VERSION, PLAN_BY_MONTHS, INCLUDED_BINS, newTotalCe
   chargeAudit, clearCredit, removePendingProration, realignToNextCharge, setArrangement, clearArrangement, markNoSubscriptionOk, repriceTrialByRecreate, failedAudit, retryWithCard, cancelDuplicateSub, chargeDraftNow, paymentsSummary, setFollowupNote,
   customerNotes, addCustomerNote, clearCustomerNotes, nextRenewal, noteBadge, logOwnerChange } from "../lib/billing.js";
 import { mapsKey } from "../lib/geo.js";
-import { planReminder, loadReminder, reminderCopy, chargeDay, validDay, longDate } from "../lib/charge-reminders.js";
+import { planReminder, loadReminder, reminderCopy, fillCopy, chargeDay, validDay, longDate } from "../lib/charge-reminders.js";
 import { createEstimate, listEstimates, readEstimate, declineEstimate, deleteEstimate,
   SERVICE_TYPES, DEFAULT_EXPIRY_DAYS } from "../lib/estimates.js";
 import { listGifts, findGiftByCode, redeemGift, resendCertificate, voidGift, chargeGiftOnFile, giftStatus, packageLine, itemsOf,
@@ -290,6 +290,10 @@ td{padding:12px 18px;border-bottom:1px solid var(--line-2);vertical-align:top}
 tbody tr:hover td{background:#fafbfd}
 .t-fixed{table-layout:fixed}.t-fixed td{overflow-wrap:anywhere}
 tr:last-child td{border-bottom:none}
+
+.t-list td{padding-top:9px;padding-bottom:9px;vertical-align:middle}
+.t-list .r{text-align:right}
+.t-note{font-size:.8rem;color:var(--muted)}
 
 /* ---- alerts & badges ---- */
 .err,.ok,.warn{border-radius:10px;padding:11px 14px;font-size:.9rem;margin-bottom:16px;border:1px solid}
@@ -2405,35 +2409,87 @@ async function reminderPlan(day) {
 }
 
 function reminderPage(p, msg, err) {
-  const copy = reminderCopy(p.day), todo = p.ready.filter((r) => !r.loaded).length;
-  const table = (list, last, cell) => `<table><thead><tr><th>Customer</th><th>Plan</th><th>Amount</th><th>${last}</th></tr></thead><tbody>${list.map((r) => `<tr>
-    <td data-label="Customer"><b>${esc(r.name)}</b><div class="muted" style="font-size:.8rem">${esc(r.email || "no email")}</div></td>
-    <td data-label="Plan">${esc(r.plan || "\u2014")}${r.bins ? `<div class="muted" style="font-size:.8rem">${r.bins} bins</div>` : ""}</td>
-    <td data-label="Amount" class="num"><b>${money(r.amount)}</b></td>
-    <td data-label="${last}">${cell(r)}${r.notes.map((n) => `<div class="muted" style="font-size:.8rem">${esc(n)}</div>`).join("")}</td></tr>`).join("")}</tbody></table>`;
+  const copy = reminderCopy(p.day), todo = p.ready.filter((r) => !r.loaded).length, loaded = p.ready.length - todo;
+  const work = todo || p.stale.length, done = !work && p.ready.length > 0;
+  const left = p.unreachable.length + p.held.length, sum = p.ready.reduce((a, r) => a + r.amount, 0);
+  const previews = p.ready.map((r) => fillCopy(copy.body, r));
+  const table = (list, last, cell) => `<table class="t-fixed t-list"><colgroup><col style="width:23%"><col style="width:29%"><col style="width:18%"><col style="width:7%"><col style="width:10%"><col></colgroup><thead><tr><th>Customer</th><th>Email</th><th>Plan</th><th class="r">Bins</th><th class="r">Amount</th><th>${last}</th></tr></thead><tbody>${list.map((r) => `<tr>
+    <td data-label="Customer"><b>${esc(r.name)}</b></td>
+    <td data-label="Email" class="muted">${esc(r.email || "\u2014")}</td>
+    <td data-label="Plan">${esc(r.plan.replace(/ Plan$/, "") || "\u2014")}</td>
+    <td data-label="Bins" class="num r">${r.bins || "\u2014"}</td>
+    <td data-label="Amount" class="num r"><b>${money(r.amount)}</b></td>
+    <td data-label="${last}">${cell(r)}${r.notes.map((n) => `<div class="t-note">${esc(n)}</div>`).join("")}</td></tr>`).join("")}</tbody></table>`;
   const card = (title, why, list, body) => list.length ? `<div class="daycard"><div class="daycard__h"><div><h2>${title}</h2><div class="muted" style="font-size:.84rem;margin-top:2px">${why}</div></div><span class="pill">${list.length}</span></div>${body}</div>` : "";
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Payment reminder \u2014 Clean Bins 360</title><style>${PAGE_CSS}</style></head><body>
+  const step = (n, title, status, body) => `<section class="daycard rm" aria-labelledby="rm${n}"><div class="daycard__h"><div class="rm__t"><span class="rm__n" aria-hidden="true">${n}</span><h2 id="rm${n}">${title}</h2></div>${status}</div><div class="rm__b">${body}</div></section>`;
+  const copyBtn = (id, label, cls) => `<button type="button" class="${cls || "btn--ghost"}" data-copy="${id}">${label}</button>`;
+  const line = (id, label, value) => `<div class="rm__line"><span class="rm__k">${label}</span><span class="rm__v" id="${id}">${esc(value)}</span>${copyBtn(id, `Copy ${label.toLowerCase()}`)}</div>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Payment reminder \u2014 Clean Bins 360</title><style>${PAGE_CSS}
+  .rm__t{display:flex;align-items:center;gap:12px}
+  .rm__n{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;font-size:.82rem;font-weight:700}
+  #load{scroll-margin-top:20px}.rm__b{padding:18px}.rm__b > p{margin:0 0 14px;max-width:72ch}.rm__b > :last-child{margin-bottom:0}
+  .rm__line{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line-2)}
+  .rm__k{flex:0 0 84px;color:var(--muted);font-size:.86rem}.rm__v{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+  .rm__line .btn--ghost{min-width:118px}
+  .rm__bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0 10px}
+  .rm__bar label{font-size:.86rem;color:var(--muted);display:flex;align-items:center;gap:10px;min-width:0}
+  .rm select{font:inherit;font-size:.875rem;min-height:38px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);max-width:100%}
+  .rm select:focus-visible,.rm summary:focus-visible,.rm textarea:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  .rm__mail{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface-2);padding:22px 24px;white-space:pre-line;font-size:.95rem;line-height:1.6;overflow-wrap:anywhere}
+  .rm details{margin-top:14px}.rm summary{cursor:pointer;font-size:.86rem;font-weight:600;color:var(--brand);padding:4px 0}
+  .rm textarea{display:block;width:100%;margin-top:8px;font:13px/1.55 Consolas,Menlo,monospace;color:var(--ink-2);padding:14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);resize:vertical}
+  .rm ol{margin:0;padding-left:20px;max-width:72ch}.rm li{margin:0 0 8px}.rm li:last-child{margin:0}
+  @media(max-width:680px){.rm__line{flex-wrap:wrap}.rm__k{flex-basis:100%}.rm__bar label{flex-wrap:wrap;width:100%}.rm select{width:100%}.rm__bar .btn,.rm__b form .btn{width:100%}.rm__mail{padding:16px}.rm .btn,.rm .btn--ghost,.rm select{min-height:44px}}
+</style></head><body>
 ${navBar("charges")}
 <div class="wrap">
+  <p style="margin:0 0 10px;font-size:.88rem"><a href="/api/admin?charges=1">&larr; Charges &amp; forecast</a></p>
   <h1>Payment reminder for ${esc(longDate(p.day))}</h1>
-  <p class="sub">Loads each customer's plan and amount into Mailchimp so you can email them. Nothing is sent from here. <a href="/api/admin?charges=1">Back to Charges &amp; forecast</a></p>
-  ${err ? `<div class="err">${esc(err)}</div>` : ""}
-  ${msg ? `<div class="ok">${esc(msg)}</div>` : ""}
+  <p class="sub">Tell customers what they'll be charged before it happens. You send the email from Mailchimp; nothing is sent from this page.</p>
+  <div aria-live="polite">${err ? `<div class="err">${esc(err)}</div>` : ""}${msg ? `<div class="ok">${esc(msg)}</div>` : ""}</div>
   ${p.incomplete ? `<div class="err">Stripe didn't return ${p.incomplete} subscription${p.incomplete === 1 ? "" : "s"}, so this list may be missing someone. Refresh before loading.</div>` : ""}
-  <div class="daycard" style="padding:18px">
-    <p style="margin:0 0 12px"><b>1. Load the details.</b> ${p.ready.length} of ${p.total} customers can be emailed. ${p.ready.length - todo} already loaded, ${todo} to load${p.stale.length ? `, ${p.stale.length} to untag because they're no longer charged that day or can't be emailed` : ""}.</p>
-    <form method="POST" action="/api/admin" style="margin:0 0 16px" onsubmit="return confirm('Load these plans and amounts into Mailchimp? No email is sent, and nobody is added or resubscribed.')">
-      <input type="hidden" name="action" value="ch_reminder"><input type="hidden" name="day" value="${esc(p.day)}">
-      <button class="btn" type="submit"${(todo || p.stale.length) && !p.incomplete ? "" : " disabled"}>Load into Mailchimp</button></form>
-    <p style="margin:0 0 8px"><b>2. Create the campaign.</b> In Mailchimp, send to the tag <code>${esc(p.tag)}</code>. Copy this wording exactly, including the <code>*|\u2026|*</code> parts, which Mailchimp fills in:</p>
-    <p style="margin:0 0 6px"><b>Subject:</b> ${esc(copy.subject)}</p>
-    <textarea readonly rows="20" aria-label="Email wording" onclick="this.select()" style="width:100%;font:inherit;font-size:.86rem;padding:12px;border:1px solid var(--line);border-radius:var(--r-sm)">${esc(copy.body)}</textarea>
-    <p style="margin:12px 0 0"><b>3. Preview, test and send.</b> Use Mailchimp's preview with a real contact to check their amount. If anything changes in Stripe before you send, load again first.</p>
+  <div class="kpis kpis--3">
+    <div class="kpi"><div class="kpi__label">Will get the email</div><div class="kpi__value num">${p.ready.length}</div><div class="kpi__sub">of ${p.total} customers charged that day</div></div>
+    <div class="kpi"><div class="kpi__label">Total they'll be charged</div><div class="kpi__value num">${money(sum)}</div><div class="kpi__sub">exactly what Stripe will take</div></div>
+    <div class="kpi${left ? " kpi--alert" : ""}"><div class="kpi__label">Contact yourself</div><div class="kpi__value num">${left}</div><div class="kpi__sub">${left ? '<a href="#others">See who and why</a>' : "everyone can be emailed"}</div></div>
   </div>
-  ${card("Can't be emailed from Mailchimp", "They will be charged that day. Email or call them yourself; nobody is added or resubscribed.", p.unreachable, table(p.unreachable, "Why", (r) => esc(r.why)))}
-  ${card("Left out on purpose", "The email would be wrong for these customers. Sort them out first, or contact them yourself.", p.held, table(p.held, "Why", (r) => esc(r.why)))}
-  ${card("Will get the reminder", "The amount is what Stripe will charge.", p.ready, table(p.ready, "Status", (r) => r.loaded ? '<span class="badge badge--good">Loaded</span>' : '<span class="badge badge--warn">Not loaded yet</span>'))}
-</div></body></html>`;
+
+  <div id="others">${card("Contact yourself", "They'll be charged that day, but Mailchimp can't email them. Nobody is added or resubscribed.", p.unreachable, table(p.unreachable, "Why", (r) => esc(r.why)))}
+  ${card("Left out on purpose", "The email would be wrong for these customers. Sort them out first, or contact them yourself.", p.held, table(p.held, "Why", (r) => esc(r.why)))}</div>
+
+  ${p.ready.length ? `<section class="daycard rm" aria-labelledby="rm1"><div class="daycard__h"><div class="rm__t"><span class="rm__n" aria-hidden="true">1</span><h2 id="rm1">Check who gets the email</h2><span class="pill">${p.ready.length}</span></div><a class="btn--ghost" href="#load">Skip to loading &darr;</a></div>${table(p.ready, "Mailchimp", (r) => r.loaded ? '<span class="badge badge--good">Loaded</span>' : '<span class="badge badge--warn">Not loaded</span>')}</section>` : ""}
+
+  <div id="load"></div>
+  ${step(2, "Load the amounts into Mailchimp", done ? '<span class="badge badge--good">Done</span>' : p.ready.length ? `<span class="badge badge--warn">${loaded} of ${p.ready.length} loaded</span>` : "", `
+    <p>${done ? `All ${p.ready.length} customers have their plan and amount in Mailchimp. If anything changes in Stripe before you send, come back and load again.`
+      : p.ready.length ? "Once the list above is right, this saves each customer's plan and amount in Mailchimp and tags them. No email is sent, and nobody is added or resubscribed."
+      : "There's nobody to email for this date."}${p.stale.length ? ` ${p.stale.length} ${p.stale.length === 1 ? "person" : "people"} will be untagged because they shouldn't get this email any more.` : ""}</p>
+    ${work ? `<form method="POST" action="/api/admin" onsubmit="if(!confirm('Load these plans and amounts into Mailchimp? No email is sent.'))return false;var b=this.querySelector('button');b.disabled=true;b.textContent='Loading, up to a minute\u2026'">
+      <input type="hidden" name="action" value="ch_reminder"><input type="hidden" name="day" value="${esc(p.day)}">
+      <button class="btn" type="submit"${p.incomplete ? " disabled" : ""}>${todo ? `Load ${todo} customer${todo === 1 ? "" : "s"} into Mailchimp` : "Update Mailchimp"}</button></form>` : ""}`)}
+
+  ${p.ready.length ? step(3, "Create the email in Mailchimp", done ? "" : '<span class="muted" style="font-size:.84rem">After step 2</span>', `
+    <p>Start a regular email campaign, choose the tag below as the audience, then paste in the subject and wording.</p>
+    ${line("rm-tag", "Tag", p.tag)}${line("rm-subject", "Subject", copy.subject)}
+    <div class="rm__bar"><label for="rm-who">Preview as <select id="rm-who">${p.ready.map((r, i) => `<option value="${i}">${esc(r.name)} \u2014 ${money(r.amount)}</option>`).join("")}</select></label>${copyBtn("rm-body", "Copy email wording", "btn")}</div>
+    <div class="rm__mail" id="rm-mail" aria-live="polite">${esc(previews[0])}</div>
+    <details><summary>Show the wording you'll paste</summary>
+      <p class="muted" style="font-size:.86rem;margin:6px 0 0">Mailchimp replaces the <code>*|\u2026|*</code> codes with each customer's own details, so leave them as they are.</p>
+      <textarea id="rm-body" readonly rows="21" aria-label="Email wording with Mailchimp codes">${esc(copy.body)}</textarea></details>`) : ""}
+
+  ${p.ready.length ? step(4, "Test it, then send", "", `<ol>
+    <li>In Mailchimp, preview the email as a real contact and check their amount against the list above.</li>
+    <li>Send yourself a test. If your own address isn't tagged, the plan and amount can be blank in the test.</li>
+    <li>Check that the campaign is going to ${p.ready.length} ${p.ready.length === 1 ? "person" : "people"}, then send it.</li></ol>`) : ""}
+
+</div>
+<script>(function(){var P=${JSON.stringify(previews).replace(/</g, "\\u003c")};
+var who=document.getElementById("rm-who");if(who)who.addEventListener("change",function(){document.getElementById("rm-mail").textContent=P[who.value];});
+document.querySelectorAll("[data-copy]").forEach(function(b){var label=b.textContent;b.addEventListener("click",function(){
+var el=document.getElementById(b.getAttribute("data-copy")),t=el.value||el.textContent;
+var say=function(m){b.textContent=m;setTimeout(function(){b.textContent=label},1800)};
+if(!navigator.clipboard)return say("Couldn't copy");navigator.clipboard.writeText(t).then(function(){say("Copied")},function(){say("Couldn't copy")});});});})();</script>
+</body></html>`;
 }
 
 function chargesPage(audit, msg, err) {
@@ -2488,13 +2544,14 @@ function chargesPage(audit, msg, err) {
   let gi = 0;
   const groupHtml = [...groups.entries()].map(([day, list]) => {
     const body = list.map((r) => `<tr data-q="${esc((r.name + " " + r.email).toLowerCase())}">
-      <td data-label="Customer">${who(r)}</td><td data-label="Plan">${plan(r)}</td>
-      <td data-label="Amount" class="num" style="text-align:right"><b>${money(r.amountDue)}</b>${r.discount ? `<div class="muted" style="font-size:.78rem">after ${money(r.discount)} discount</div>` : ""}</td>
-      <td data-label="Status" style="text-align:right">${status(r)}</td></tr>`).join("");
+      <td data-label="Customer"><b>${esc(r.name)}</b></td><td data-label="Email" class="muted">${esc(r.email || "\u2014")}</td>
+      <td data-label="Plan">${esc(PLAN_NAME[r.plan] || r.plan || "\u2014")}</td><td data-label="Bins" class="num r">${r.bins || "\u2014"}</td>
+      <td data-label="Amount" class="num r"><b>${money(r.amountDue)}</b>${r.discount ? `<div class="t-note">after ${money(r.discount)} discount</div>` : ""}</td>
+      <td data-label="Status" class="r">${status(r)}</td></tr>`).join("");
     return `<details class="daycard cg" ${gi++ < 1 ? "open" : ""}>
       <summary class="cg__h"><span class="cg__day">${esc(day)}</span><span class="cg__meta num">${list.length} charge${list.length === 1 ? "" : "s"}<b>${money(sumDue(list))}</b></span></summary>
-      <table class="t-fixed"><colgroup><col style="width:44%"><col style="width:22%"><col style="width:16%"><col></colgroup><thead><tr><th>Customer</th><th>Plan</th><th style="text-align:right">Amount</th><th style="text-align:right">Status</th></tr></thead><tbody>${body}</tbody></table>
-      ${list[0].date ? `<p style="margin:0;padding:12px 18px;border-top:1px solid var(--line)"><a class="btn--ghost" href="/api/admin?reminder=${chargeDay(list[0].date)}">Prepare reminder email in Mailchimp</a></p>` : ""}
+      ${list[0].date ? `<div class="cg__bar"><span class="muted">Let these customers know what they'll be charged.</span><a class="btn--ghost" href="/api/admin?reminder=${chargeDay(list[0].date)}">Prepare reminder email</a></div>` : ""}
+      <table class="t-fixed t-list"><colgroup><col style="width:24%"><col style="width:29%"><col style="width:16%"><col style="width:7%"><col style="width:11%"><col></colgroup><thead><tr><th>Customer</th><th>Email</th><th>Plan</th><th class="r">Bins</th><th class="r">Amount</th><th class="r">Status</th></tr></thead><tbody>${body}</tbody></table>
     </details>`;
   }).join("");
 
@@ -2519,6 +2576,7 @@ function chargesPage(audit, msg, err) {
   .cg{margin-bottom:10px}.cg__h{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px}
   .cg__h::-webkit-details-marker{display:none}.cg__h::before{content:"";width:8px;height:8px;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(-45deg);margin-right:4px;transition:transform .15s}
   .cg[open] > .cg__h::before{transform:rotate(45deg)}.cg[open] > .cg__h{border-bottom:1px solid var(--line)}
+  .cg__bar{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line);font-size:.86rem}
   .cg__day{font-weight:650;flex:1}.cg__meta{display:flex;gap:14px;align-items:baseline;color:var(--muted);font-size:.88rem}.cg__meta b{color:var(--ink);font-size:.98rem}
   .search{min-height:38px;padding:8px 12px 8px 34px;border:1px solid var(--line);border-radius:var(--r-sm);font:inherit;font-size:.9rem;min-width:260px;background:var(--surface) no-repeat 11px center/15px url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'><circle cx='11' cy='11' r='7'/><path d='M20 20l-3.5-3.5'/></svg>")}
   @media(max-width:680px){.search{min-width:0;width:100%}.cg__meta{gap:8px}.fc{overflow-x:auto}.fc svg{min-width:640px}.head .toolbar{width:100%}}
