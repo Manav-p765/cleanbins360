@@ -1,10 +1,13 @@
 // Live Workiz API (v1). Read-only. The token is part of the URL path; the secret isn't needed
 // for reads but is accepted. When WORKIZ_API_KEY isn't set, callers fall back to the static
 // snapshot in workiz-data.js, so nothing breaks without the key.
+import { skipInTestMode } from "./env.js";
+
 const BASE = "https://api.workiz.com/api/v1";
 
 export function workizConfigured() {
-  return !!(process.env.WORKIZ_API_KEY && String(process.env.WORKIZ_API_KEY).trim());
+  if (!String(process.env.WORKIZ_API_KEY || "").trim()) return false;
+  return !skipInTestMode("workiz");
 }
 
 async function workizGet(path, params = {}) {

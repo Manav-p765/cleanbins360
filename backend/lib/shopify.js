@@ -1,5 +1,7 @@
 // Minimal Shopify Admin API helper — used to create + link a Shopify customer at signup
 // so a logged-in customer can be mapped to their Stripe subscription.
+import { skipInTestMode } from "./env.js";
+
 const TOKEN = process.env.SHOPIFY_ADMIN_TOKEN;
 const STORE = process.env.SHOPIFY_STORE;
 const VER = process.env.SHOPIFY_API_VERSION || "2025-07";
@@ -19,6 +21,7 @@ export async function shopifyAdmin(path, method = "GET", body) {
 
 export async function findOrCreateShopifyCustomer({ email, first_name, last_name, phone }) {
   if (!shopifyConfigured()) return null;
+  if (skipInTestMode("shopify customer")) return null;   // null = nothing to link either
   const search = await shopifyAdmin("customers/search.json?query=" + encodeURIComponent("email:" + email), "GET");
   if (search.customers && search.customers.length) return search.customers[0];
   const created = await shopifyAdmin("customers.json", "POST", {

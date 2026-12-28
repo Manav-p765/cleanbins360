@@ -21,6 +21,11 @@
   // 1. Sign-up completed
   var root = document.querySelector('[data-signup]');
   if (!root) return;
+  // A test-key form (preview theme) takes no real payment: never report it as a conversion.
+  if ((root.getAttribute('data-pk') || '').indexOf('pk_test_') === 0) {
+    console.log('Google Ads sign-up conversion skipped (test mode)');
+    return;
+  }
   var form = document.getElementById('signup-form');
   var snap = {};
   function snapshot() {

@@ -6,6 +6,7 @@ import { verifyStripeSignature, readRawBody } from "../lib/stripe-signature.js";
 import { claim, complete, release } from "../lib/idempotency.js";
 import { closeCart } from "../lib/cart-close.js";
 import { log } from "../lib/log.js";
+import { skipInTestMode } from "../lib/env.js";
 
 // Who gets the internal "payment failed / subscription canceled" alerts. Comma-separated
 // list of emails, set in Vercel (OWNER_ALERT_EMAIL). Empty = owner alerts off.
@@ -23,6 +24,7 @@ function planLabel(c, obj) {
 }
 async function alertOwner(fields) {
   if (!OWNER_ALERTS.length) return;
+  if (skipInTestMode("owner alert email")) return;
   const subject = fields.kind === "canceled"
     ? "Subscription canceled (failed payments) — " + (fields.name || fields.email || "customer")
     : "Payment failed — " + (fields.name || fields.email || "customer");

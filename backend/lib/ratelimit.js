@@ -1,5 +1,7 @@
 // Lightweight rate limiter on Upstash Redis via REST (no SDK, matches our fetch style).
 // Fails OPEN if Upstash is unset/unreachable — we never lock out legit users if the limiter is down.
+import { kvKey } from "./env.js";
+
 const URL = process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 
@@ -11,7 +13,7 @@ export function clientIp(req) {
 // Returns { allowed: boolean }. Allows up to `max` hits per `windowSec` seconds for `key`.
 export async function rateLimit(key, max, windowSec) {
   if (!URL || !TOKEN) return { allowed: true };
-  const k = "rl:" + key;
+  const k = kvKey("rl:" + key);
   try {
     const r = await fetch(URL + "/incr/" + encodeURIComponent(k), { headers: { Authorization: "Bearer " + TOKEN } });
     const j = await r.json();

@@ -14,6 +14,7 @@ import { NEW_PRICING, PRICING_VERSION, PLAN_BY_MONTHS, INCLUDED_BINS, newTotalCe
   chargeAudit, clearCredit, removePendingProration, realignToNextCharge, setArrangement, clearArrangement, markNoSubscriptionOk, repriceTrialByRecreate, failedAudit, retryWithCard, cancelDuplicateSub, chargeDraftNow, paymentsSummary, setFollowupNote,
   customerNotes, addCustomerNote, clearCustomerNotes, nextRenewal, noteBadge, logOwnerChange } from "../lib/billing.js";
 import { mapsKey } from "../lib/geo.js";
+import { skipInTestMode } from "../lib/env.js";
 import { createEstimate, listEstimates, readEstimate, declineEstimate, deleteEstimate,
   SERVICE_TYPES, DEFAULT_EXPIRY_DAYS } from "../lib/estimates.js";
 import { listGifts, findGiftByCode, redeemGift, resendCertificate, voidGift, chargeGiftOnFile, giftStatus, packageLine, itemsOf,
@@ -3278,7 +3279,9 @@ async function dealCustomer(body, doIt) {
   // correct in Stripe, so a webhook problem must not fail the whole thing.
   let zapNote = "";
   const hook = String(process.env.ZAPIER_DEAL_HOOK_URL || "").trim();
-  if (/^https:\/\/hooks\.zapier\.com\//.test(hook)) {
+  const hookSet = /^https:\/\/hooks\.zapier\.com\//.test(hook);
+  if (hookSet && skipInTestMode("zapier deal hook")) zapNote = "Zapier skipped (test mode).";
+  else if (hookSet) {
     try {
       const nameParts = name.split(/\s+/);
       const parts = addressParts(address);

@@ -9,6 +9,7 @@
 // idempotent on their own (a second cart DELETE is a 404, the converted record is only written
 // once), so duplicates stay harmless, just not free.
 import { log } from "./log.js";
+import { kvKey } from "./env.js";
 
 const DONE_TTL = 30 * 24 * 60 * 60;
 const BUSY_TTL = 120;
@@ -29,7 +30,7 @@ async function redis(cmd) {
   return j.result;
 }
 
-const key = (id) => "stripe_evt:" + id;
+const key = (id) => kvKey("stripe_evt:" + id);
 
 export async function claim(eventId) {
   const { url, token } = cfg();

@@ -10,6 +10,7 @@ export const MC_HOST = "api.mailchimp.com";
 export function baseEnv(extra) {
   Object.assign(process.env, {
     STRIPE_SECRET_KEY: "sk_test_dummy",
+    VERCEL_ENV: "production",   // plain Upstash keys; test-mode.test.js covers the Preview prefix
     MAILCHIMP_API_KEY: "abc123-us19",
     MAILCHIMP_LIST_ID: "aud_legacy",
     MAILCHIMP_AUDIENCE_ID: "aud_test",

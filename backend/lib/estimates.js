@@ -15,6 +15,7 @@
 import crypto from "node:crypto";
 import { stripe, findCustomerByEmail } from "./stripe.js";
 import { sendEmail, estimateAnswerEmail } from "./email.js";
+import { skipInTestMode } from "./env.js";
 
 export const ESTIMATE_FLAG = "cb_estimate";          // metadata marker on every estimate invoice
 export const COLLECT_MODES = ["full", "deposit", "on_completion"];
@@ -389,6 +390,7 @@ const OWNER_ALERTS = (process.env.OWNER_ALERT_EMAIL || "").split(",").map((x) =>
 
 async function alertOwnerAboutEstimate(kind, est, extra) {
   if (!OWNER_ALERTS.length) return { skipped: "no owner address configured" };
+  if (skipInTestMode("owner alert email")) return { skipped: "test mode" };
   const money = (c) => ((c || 0) / 100).toFixed(2);
   const chosen = est.chosenId && (est.options || []).find((o) => o.id === est.chosenId);
   const fields = {

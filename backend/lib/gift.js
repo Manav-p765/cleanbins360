@@ -20,6 +20,7 @@
 import { stripe } from "./stripe.js";
 import { siteUrl } from "./site.js";
 import { sendEmail, giftSoldEmail } from "./email.js";
+import { skipInTestMode } from "./env.js";
 
 // ---- The packages -------------------------------------------------------------------
 // Prices live here rather than in the theme, unlike the subscription price list: these are
@@ -374,6 +375,7 @@ const GIFT_ADMIN_URL = (process.env.BACKEND_ORIGIN || "https://cleanbins360-back
 
 export async function alertOwnerGiftSold(pi, emailed) {
   if (!OWNER_ALERTS.length) return { skipped: "no owner address configured" };
+  if (skipInTestMode("owner alert email")) return { skipped: "test mode" };
   const m = pi.metadata || {};
   const html = giftSoldEmail({
     code: m.gift_code || "",
