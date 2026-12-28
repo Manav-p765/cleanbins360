@@ -85,10 +85,6 @@ export function prepareLead(prevMeta, { smsAsked, smsYes, consentVersion, phoneE
   const c = consentRecord(readJson(meta, MD.consent), { asked: smsAsked, smsYes, version: consentVersion, phoneE164, now: t });
   if (c.changed) updates[MD.consent] = JSON.stringify(c.record);
 
-  // The number this sign-up gave consent for before, so a correction can replace it in Mailchimp.
-  const before = readJson(meta, MD.consent);
-  const prevPhone = before ? (before.phone || before.last_phone || "") : "";
-
   let token = meta[MD.token] || "";
   let issued = Number(prevCart.at) || 0;
   let retire = false;
@@ -110,7 +106,7 @@ export function prepareLead(prevMeta, { smsAsked, smsYes, consentVersion, phoneE
       updates[MD.cart] = JSON.stringify({ at: issued, st, sig: "", cp: 0, pd });
     }
   }
-  return { updates, ctx: { token, consent: c.record, revoked: c.revoked, prevPhone, now: t } };
+  return { updates, ctx: { token, consent: c.record, revoked: c.revoked, now: t } };
 }
 
 // Step 2: one sync of a lead's cart to Mailchimp. `meta` is the customer's metadata AFTER
@@ -191,7 +187,7 @@ export async function syncLeadCart(input) {
   // Contact before cart, so the cart's customer is the contact carrying SMS consent.
   let dryRun = false;
   if (consentYes && cart.cp !== c.record.n) {
-    const r = await upsertSmsContact({ email, phoneE164: c.record.phone, capturedAt: c.record.at, replacesPhone: ctx.prevPhone });
+    const r = await upsertSmsContact({ email, phoneE164: c.record.phone, capturedAt: c.record.at });
     result.actions.push({ contact: r.ok });
     // Not this visitor's contact to change. No cart either: its reminder would be texted to
     // whatever number that contact already has.

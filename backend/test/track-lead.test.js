@@ -96,7 +96,7 @@ test("first capture before the phone/SMS box is filled: no cart yet; ticking cre
   assert.equal(world.mc.contacts.length, 1);
 });
 
-test("box ticked but phone edited to an invalid number: cart removed, consent kept, back when valid", async () => {
+test("box ticked but phone edited to an invalid number: cart removed, consent kept; another number is refused", async () => {
   await post(lead());
   const token = onlyCustomer().metadata.mc_cart_token;
   const consentBefore = onlyCustomer().metadata.sms_consent;
@@ -108,11 +108,16 @@ test("box ticked but phone edited to an invalid number: cart removed, consent ke
   // A different number: new token, so a link texted to the old number is dead.
   const newToken = onlyCustomer().metadata.mc_cart_token;
   assert.notEqual(newToken, token);
-  assert.ok(world.mc.carts[newToken]);
   assert.equal(world.mc.carts[token], undefined);
   assert.equal((await post({ action: "resume", cart: token })).body.status, "expired");
   assert.equal(JSON.parse(onlyCustomer().metadata.sms_consent).phone, "+18055550123");
-  assert.equal(world.mc.contacts.at(-1).sms_channel.sms_phone, "+18055550123");
+  // Knowing an email is not proof of being the same visitor: the number in Mailchimp stays.
+  assert.equal(world.mc.people[0].phone, "+18189252467");
+  assert.equal(world.mc.contacts.length, 1);
+  assert.equal(world.mc.carts[newToken], undefined);
+  // Back to the original number: the cart returns.
+  await post(lead({ resync: true }));
+  assert.ok(world.mc.carts[onlyCustomer().metadata.mc_cart_token]);
 });
 
 test("the unpublished v1 draft text is not accepted as consent", async () => {
@@ -293,7 +298,7 @@ test("consent at A, untick, re-tick at B: the link texted to A dies", async () =
   const tokenB = onlyCustomer().metadata.mc_cart_token;
   assert.notEqual(tokenB, tokenA);
   assert.equal(world.mc.carts[tokenA], undefined);
-  assert.ok(world.mc.carts[tokenB]);
+  assert.equal(world.mc.carts[tokenB], undefined);   // B is refused: the contact has number A
   assert.equal((await post({ action: "resume", cart: tokenA })).body.status, "expired");
 });
 

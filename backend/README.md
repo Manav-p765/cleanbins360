@@ -101,7 +101,7 @@ Checked against Mailchimp's docs and OpenAPI spec (Audiences BETA, Dec 2026):
   `PATCH /audiences/{id}/contacts/{contact_id}` with `sms_channel` and the tag only, so email
   status is never touched. Already SMS-subscribed on that number: only the tag is added. Refused
   (nothing changed, no cart, `mailchimp_cart.failed` logged) when the contact already has a
-  different number not given in this sign-up, the number is on another contact, or the contact
+  different number (even one just given: change it by hand in Mailchimp), the number is on another contact, or the contact
   opted out of SMS on it.
 - **Double opt-in audience + `consented`** (the default): the contact becomes **pending** until
   they confirm through Mailchimp's own confirmation message. Until then they are not

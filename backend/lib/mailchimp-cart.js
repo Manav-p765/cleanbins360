@@ -63,8 +63,8 @@ function fail(step, e) {
 //
 // The form is public: anyone can type any email and any number. So a contact is REFUSED
 // ({ refused: true }, nothing written) when the change would take over someone's record:
-//   - the contact already has a different number, unless it is the one this same sign-up gave
-//     before (replacesPhone), i.e. the customer correcting it
+//   - the contact already has a different number. This includes a customer correcting a number
+//     they just gave: the request can't prove it is the same person, so staff change it by hand
 //   - the number is on another contact
 //   - the contact opted out of SMS on this number (STOP): only they can undo that
 const md5 = (s) => crypto.createHash("md5").update(s).digest("hex");
@@ -75,7 +75,7 @@ async function phoneTaken(base, phoneE164, ownId) {
   return !r.notFound && (r.data || {}).id !== ownId;
 }
 
-export async function upsertSmsContact({ email, phoneE164, capturedAt, replacesPhone }) {
+export async function upsertSmsContact({ email, phoneE164, capturedAt }) {
   const cfg = mailchimpConfig();
   if (!cfg.audienceId) return fail("contact", new Error("MAILCHIMP_AUDIENCE_ID not set"));
   const status = smsConsentStatus();
@@ -103,7 +103,7 @@ export async function upsertSmsContact({ email, phoneE164, capturedAt, replacesP
       const smsStatus = (sms.effective_subscription_status || {}).value;
       const subscribed = same && smsStatus === "subscribed";
       if (same && smsStatus === "unsubscribed") return refuse("contact opted out of SMS on this number");
-      if (sms.sms_phone && !same && sms.sms_phone !== replacesPhone) return refuse("contact already has a different phone");
+      if (sms.sms_phone && !same) return refuse("contact already has a different phone");
       if (!same && await phoneTaken(base, phoneE164, c.id)) return refuse("phone already belongs to another contact");
       await mailchimpRequest("PATCH", base + "/" + encodeURIComponent(c.id) + live, subscribed ? { tags } : { sms_channel, tags });
       return { ok: true, updated: true, alreadySubscribed: subscribed, consentStatus: status };
