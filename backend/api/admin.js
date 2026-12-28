@@ -14,6 +14,7 @@ import { NEW_PRICING, PRICING_VERSION, PLAN_BY_MONTHS, INCLUDED_BINS, newTotalCe
   chargeAudit, clearCredit, removePendingProration, realignToNextCharge, setArrangement, clearArrangement, markNoSubscriptionOk, repriceTrialByRecreate, failedAudit, retryWithCard, cancelDuplicateSub, chargeDraftNow, paymentsSummary, setFollowupNote,
   customerNotes, addCustomerNote, clearCustomerNotes, nextRenewal, noteBadge, logOwnerChange } from "../lib/billing.js";
 import { mapsKey } from "../lib/geo.js";
+import { planReminder, loadReminder, reminderCopy, chargeDay, validDay, longDate } from "../lib/charge-reminders.js";
 import { createEstimate, listEstimates, readEstimate, declineEstimate, deleteEstimate,
   SERVICE_TYPES, DEFAULT_EXPIRY_DAYS } from "../lib/estimates.js";
 import { listGifts, findGiftByCode, redeemGift, resendCertificate, voidGift, chargeGiftOnFile, giftStatus, packageLine, itemsOf,
@@ -2396,6 +2397,45 @@ const ISSUE_GROUPS = [
     why: "A one-off item or a balance owed is on the next charge. These can be deliberate, so they are shown but not changed here." },
 ];
 
+async function reminderPlan(day) {
+  if (!validDay(day)) throw new Error("That isn't a valid charge date.");
+  if (!mailchimpReady()) throw new Error("Mailchimp isn't configured \u2014 MAILCHIMP_API_KEY and MAILCHIMP_LIST_ID need to be set in Vercel.");
+  const [audit, members] = await Promise.all([chargeAudit(), listMailchimpMembers()]);
+  return planReminder(audit, members, day);
+}
+
+function reminderPage(p, msg, err) {
+  const copy = reminderCopy(p.day), todo = p.ready.filter((r) => !r.loaded).length;
+  const table = (list, last, cell) => `<table><thead><tr><th>Customer</th><th>Plan</th><th>Amount</th><th>${last}</th></tr></thead><tbody>${list.map((r) => `<tr>
+    <td data-label="Customer"><b>${esc(r.name)}</b><div class="muted" style="font-size:.8rem">${esc(r.email || "no email")}</div></td>
+    <td data-label="Plan">${esc(r.plan || "\u2014")}${r.bins ? `<div class="muted" style="font-size:.8rem">${r.bins} bins</div>` : ""}</td>
+    <td data-label="Amount" class="num"><b>${money(r.amount)}</b></td>
+    <td data-label="${last}">${cell(r)}${r.notes.map((n) => `<div class="muted" style="font-size:.8rem">${esc(n)}</div>`).join("")}</td></tr>`).join("")}</tbody></table>`;
+  const card = (title, why, list, body) => list.length ? `<div class="daycard"><div class="daycard__h"><div><h2>${title}</h2><div class="muted" style="font-size:.84rem;margin-top:2px">${why}</div></div><span class="pill">${list.length}</span></div>${body}</div>` : "";
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Payment reminder \u2014 Clean Bins 360</title><style>${PAGE_CSS}</style></head><body>
+${navBar("charges")}
+<div class="wrap">
+  <h1>Payment reminder for ${esc(longDate(p.day))}</h1>
+  <p class="sub">Loads each customer's plan and amount into Mailchimp so you can email them. Nothing is sent from here. <a href="/api/admin?charges=1">Back to Charges &amp; forecast</a></p>
+  ${err ? `<div class="err">${esc(err)}</div>` : ""}
+  ${msg ? `<div class="ok">${esc(msg)}</div>` : ""}
+  ${p.incomplete ? `<div class="err">Stripe didn't return ${p.incomplete} subscription${p.incomplete === 1 ? "" : "s"}, so this list may be missing someone. Refresh before loading.</div>` : ""}
+  <div class="daycard" style="padding:18px">
+    <p style="margin:0 0 12px"><b>1. Load the details.</b> ${p.ready.length} of ${p.total} customers can be emailed. ${p.ready.length - todo} already loaded, ${todo} to load${p.stale.length ? `, ${p.stale.length} to untag because they're no longer charged that day or can't be emailed` : ""}.</p>
+    <form method="POST" action="/api/admin" style="margin:0 0 16px" onsubmit="return confirm('Load these plans and amounts into Mailchimp? No email is sent, and nobody is added or resubscribed.')">
+      <input type="hidden" name="action" value="ch_reminder"><input type="hidden" name="day" value="${esc(p.day)}">
+      <button class="btn" type="submit"${(todo || p.stale.length) && !p.incomplete ? "" : " disabled"}>Load into Mailchimp</button></form>
+    <p style="margin:0 0 8px"><b>2. Create the campaign.</b> In Mailchimp, send to the tag <code>${esc(p.tag)}</code>. Copy this wording exactly, including the <code>*|\u2026|*</code> parts, which Mailchimp fills in:</p>
+    <p style="margin:0 0 6px"><b>Subject:</b> ${esc(copy.subject)}</p>
+    <textarea readonly rows="20" aria-label="Email wording" onclick="this.select()" style="width:100%;font:inherit;font-size:.86rem;padding:12px;border:1px solid var(--line);border-radius:var(--r-sm)">${esc(copy.body)}</textarea>
+    <p style="margin:12px 0 0"><b>3. Preview, test and send.</b> Use Mailchimp's preview with a real contact to check their amount. If anything changes in Stripe before you send, load again first.</p>
+  </div>
+  ${card("Can't be emailed from Mailchimp", "They will be charged that day. Email or call them yourself; nobody is added or resubscribed.", p.unreachable, table(p.unreachable, "Why", (r) => esc(r.why)))}
+  ${card("Left out on purpose", "The email would be wrong for these customers. Sort them out first, or contact them yourself.", p.held, table(p.held, "Why", (r) => esc(r.why)))}
+  ${card("Will get the reminder", "The amount is what Stripe will charge.", p.ready, table(p.ready, "Status", (r) => r.loaded ? '<span class="badge badge--good">Loaded</span>' : '<span class="badge badge--warn">Not loaded yet</span>'))}
+</div></body></html>`;
+}
+
 function chargesPage(audit, msg, err) {
   const { rows, ending, failed, notLoaded } = audit;
   const nowTs = Math.floor(Date.now() / 1000);
@@ -2454,6 +2494,7 @@ function chargesPage(audit, msg, err) {
     return `<details class="daycard cg" ${gi++ < 1 ? "open" : ""}>
       <summary class="cg__h"><span class="cg__day">${esc(day)}</span><span class="cg__meta num">${list.length} charge${list.length === 1 ? "" : "s"}<b>${money(sumDue(list))}</b></span></summary>
       <table class="t-fixed"><colgroup><col style="width:44%"><col style="width:22%"><col style="width:16%"><col></colgroup><thead><tr><th>Customer</th><th>Plan</th><th style="text-align:right">Amount</th><th style="text-align:right">Status</th></tr></thead><tbody>${body}</tbody></table>
+      ${list[0].date ? `<p style="margin:0;padding:12px 18px;border-top:1px solid var(--line)"><a class="btn--ghost" href="/api/admin?reminder=${chargeDay(list[0].date)}">Prepare reminder email in Mailchimp</a></p>` : ""}
     </details>`;
   }).join("");
 
@@ -4651,6 +4692,13 @@ export default async function handler(req, res) {
           if (!r.ok) throw new Error(`${r.name}: the charge didn't go through \u2014 ${r.message}`);
           q = "?failed=1&ok=" + encodeURIComponent(`${r.name}: charged ${money(r.amount)} for their renewal.`);
         }
+        else if (body.action === "ch_reminder") {
+          const started = Date.now(), plan = await reminderPlan(body.day);
+          const r = await loadReminder(plan, Math.max(1000, 50000 - (Date.now() - started)));
+          const done = `Loaded ${r.loaded} customer${r.loaded === 1 ? "" : "s"} under the tag \u201c${plan.tag}\u201d${r.removed ? `, untagged ${r.removed}` : ""}. No email was sent.`;
+          const left = (r.errors.length ? ` ${r.errors.length} failed (${r.errors[0]}).` : "") + (r.remaining ? ` ${r.remaining} not done yet.` : "");
+          q = "?reminder=" + plan.day + (left ? "&err=" + encodeURIComponent(done + left + " Load again before sending the campaign.") : "&ok=" + encodeURIComponent(done));
+        }
         else if (body.action === "ch_cancel_dup") {
           const r = await cancelDuplicateSub(body.sub);
           q = "?charges=1&ok=" + encodeURIComponent(`${r.name}: duplicate subscription cancelled quietly (no email). Their other subscription stays active.`);
@@ -4758,6 +4806,7 @@ export default async function handler(req, res) {
         else if (String(body.action || "").startsWith("gift_")) q = "?gifts=1" + (body.code ? "&code=" + encodeURIComponent(String(body.code)) : "") + "&err=" + encodeURIComponent(e.message || "Couldn't do that \u2014 nothing was changed.");
         else if (String(body.action || "").startsWith("note_")) q = "?notes=1&email=" + encodeURIComponent(String(body.email || "")) + "&err=" + encodeURIComponent(e.message || "Couldn't save that note \u2014 nothing was changed.");
         else if (String(body.action || "").startsWith("fp_")) q = "?failed=1&err=" + encodeURIComponent(e.message || "That charge didn't go through \u2014 nothing was changed.");
+        else if (body.action === "ch_reminder") q = "?charges=1&err=" + encodeURIComponent(e.message || "Couldn't load the reminder into Mailchimp. Try again before sending the campaign.");
         else if (String(body.action || "").startsWith("ch_")) q = "?charges=1&err=" + encodeURIComponent(e.message || "That fix didn't go through — nothing was changed.");
         else if (String(body.action || "").startsWith("rp_")) q = "?reprice=1&err=" + encodeURIComponent(e.message || "That pricing change didn't go through — nothing was changed.");
         else if (body.action === "mc_one") q = "?mailchimp=1&err=" + encodeURIComponent(e.message || "Couldn't update that person in Mailchimp.");
@@ -4922,6 +4971,12 @@ export default async function handler(req, res) {
   if (/[?&]failed=1/.test(req.url || "")) {
     try { res.statusCode = 200; return res.end(failedPage(await failedAudit(), qparam("ok"), qparam("err"))); }
     catch (e) { res.statusCode = 500; return res.end(loginPage("Couldn't load failed payments: " + (e.message || "error"))); }
+  }
+
+  // Payment reminder for one charge date: who gets it, who can't, and the wording to paste
+  if (/[?&]reminder=/.test(req.url || "")) {
+    try { res.statusCode = 200; return res.end(reminderPage(await reminderPlan(qparam("reminder")), qparam("ok"), qparam("err"))); }
+    catch (e) { res.statusCode = 500; return res.end(loginPage("Couldn't prepare the reminder: " + (e.message || "error"))); }
   }
 
   // Charges & forecast — Stripe's own preview of every upcoming charge

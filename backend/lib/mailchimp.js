@@ -48,6 +48,7 @@ export async function listMailchimpMembers() {
         tags: (m.tags || []).map((t) => t.name).filter(Boolean),
         fname: (m.merge_fields && m.merge_fields.FNAME) || "",
         lname: (m.merge_fields && m.merge_fields.LNAME) || "",
+        merge: m.merge_fields || {},
       });
     }
     offset += rows.length;
@@ -182,6 +183,23 @@ export async function setMemberMergeField(email, tag, value) {
     return { ok: true };
   } catch (e) {
     if (/404/.test(String(e && e.message)) || (e && e.status === 404)) return { notInAudience: true };
+    throw e;
+  }
+}
+
+// Write several merge fields on ONE existing member. PATCH, so like setMemberMergeField it
+// can't add anyone. Validation of other required fields (address etc.) is skipped, because a
+// blank one there shouldn't stop these from saving.
+export async function setMemberMergeFields(email, fields) {
+  if (!mailchimpReady()) return { skipped: true };
+  const clean = String(email || "").trim().toLowerCase();
+  if (!clean) return { skipped: true };
+  const hash = crypto.createHash("md5").update(clean).digest("hex");
+  try {
+    await mc("lists/" + LIST + "/members/" + hash + "?skip_merge_validation=true", "PATCH", { merge_fields: fields });
+    return { ok: true };
+  } catch (e) {
+    if (e.status === 404) return { notInAudience: true };
     throw e;
   }
 }
