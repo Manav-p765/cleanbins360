@@ -60,10 +60,22 @@ function fail(step, e) {
 // The POST does NOT use update_existing: that also matches on phone, so it could write "unknown"
 // over the email consent of a subscriber. If the contact appears in between, the POST fails and
 // the next sync finds it and PATCHes.
+//
+// The form is public: anyone can type any email and any number. So a contact is REFUSED
+// ({ refused: true }, nothing written) when the change would take over someone's record:
+//   - the contact already has a different number, unless it is the one this same sign-up gave
+//     before (replacesPhone), i.e. the customer correcting it
+//   - the number is on another contact
+//   - the contact opted out of SMS on this number (STOP): only they can undo that
 const md5 = (s) => crypto.createHash("md5").update(s).digest("hex");
 const sha256 = (s) => crypto.createHash("sha256").update(s).digest("hex");
 
-export async function upsertSmsContact({ email, phoneE164, capturedAt }) {
+async function phoneTaken(base, phoneE164, ownId) {
+  const r = await mailchimpRequest("GET", base + "/sms:" + sha256(phoneE164), null, { allow404: true });
+  return !r.notFound && (r.data || {}).id !== ownId;
+}
+
+export async function upsertSmsContact({ email, phoneE164, capturedAt, replacesPhone }) {
   const cfg = mailchimpConfig();
   if (!cfg.audienceId) return fail("contact", new Error("MAILCHIMP_AUDIENCE_ID not set"));
   const status = smsConsentStatus();
@@ -78,6 +90,7 @@ export async function upsertSmsContact({ email, phoneE164, capturedAt }) {
   const tags = [SMS_TAG];          // append-only
   const base = "audiences/" + cfg.audienceId + "/contacts";
   const live = "?data_mode=live";  // so Mailchimp runs its opt-in workflow for this change
+  const refuse = (why) => Object.assign(fail("contact", new Error(why)), { refused: true });
   try {
     const found = await mailchimpRequest("GET", base + "/email:" + md5(clean), null, { allow404: true });
     if (!found.dryRun && !found.notFound) {
@@ -86,16 +99,16 @@ export async function upsertSmsContact({ email, phoneE164, capturedAt }) {
       const sms = c.sms_channel || {};
       // Already SMS-subscribed on this number: only add the tag. Sending "consented" again
       // could put a confirmed subscriber back to pending.
-      const subscribed = sms.sms_phone === phoneE164 && (sms.effective_subscription_status || {}).value === "subscribed";
+      const same = sms.sms_phone === phoneE164;
+      const smsStatus = (sms.effective_subscription_status || {}).value;
+      const subscribed = same && smsStatus === "subscribed";
+      if (same && smsStatus === "unsubscribed") return refuse("contact opted out of SMS on this number");
+      if (sms.sms_phone && !same && sms.sms_phone !== replacesPhone) return refuse("contact already has a different phone");
+      if (!same && await phoneTaken(base, phoneE164, c.id)) return refuse("phone already belongs to another contact");
       await mailchimpRequest("PATCH", base + "/" + encodeURIComponent(c.id) + live, subscribed ? { tags } : { sms_channel, tags });
       return { ok: true, updated: true, alreadySubscribed: subscribed, consentStatus: status };
     }
-    // The number may sit on a contact with another email. The form is public, so typing a
-    // number must not change someone else's contact: leave it alone and say so.
-    if (!found.dryRun) {
-      const byPhone = await mailchimpRequest("GET", base + "/sms:" + sha256(phoneE164), null, { allow404: true });
-      if (!byPhone.notFound) return fail("contact", new Error("phone already belongs to another contact"));
-    }
+    if (!found.dryRun && await phoneTaken(base, phoneE164, "")) return refuse("phone already belongs to another contact");
     const r = await mailchimpRequest("POST", base + live, {
       email_channel: { email: clean, marketing_consent: { status: "unknown" } },
       sms_channel,

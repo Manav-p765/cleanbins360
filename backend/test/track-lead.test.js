@@ -169,7 +169,30 @@ test("the number belongs to a contact with another email: that contact is not to
   assert.equal(res.body.ok, true);
   assert.equal(JSON.stringify(p), before);
   assert.equal(world.mc.contacts.length, 0);
+  assert.equal(Object.keys(world.mc.carts).length, 0);
   assert.ok(logs.events().some((e) => e.event === "mailchimp_cart.failed" && /another contact/.test(e.error)));
+});
+
+for (const [name, person] of [
+  ["someone else's email with a new number: their number is not replaced", { phone: "+18055550199", smsConsent: "confirmed" }],
+  ["opted out of SMS on this number: not re-subscribed", { phone: "+18189252467", smsConsent: "denied" }],
+]) {
+  test(name + ", and no cart", async () => {
+    const p = world.addPerson({ email: "jane@example.com", emailConsent: "confirmed", ...person });
+    const before = JSON.stringify(p);
+    assert.equal((await post(lead())).body.ok, true);
+    assert.equal(JSON.stringify(p), before);
+    assert.equal(Object.keys(world.mc.carts).length, 0);
+  });
+}
+
+test("existing email without a number, number on another contact: neither is changed, no cart", async () => {
+  world.addPerson({ email: "jane@example.com", emailConsent: "confirmed" });
+  world.addPerson({ email: "owner@example.com", emailConsent: "confirmed", phone: "+18189252467", smsConsent: "confirmed" });
+  const before = JSON.stringify(world.mc.people);
+  await post(lead());
+  assert.equal(JSON.stringify(world.mc.people), before);
+  assert.equal(Object.keys(world.mc.carts).length, 0);
 });
 
 test("contact call failed and the cart created a non-subscribed contact: the next sync adds SMS to it", async () => {
