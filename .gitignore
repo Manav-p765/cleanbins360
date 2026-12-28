@@ -129,3 +129,6 @@ backend/lib/workiz-data.js
 # Internal client correspondence and planning notes
 *.eml
 Documents/
+
+# Hand-upload copies for the preview Shopify theme (test key + Preview backend URL)
+/preview-upload/
