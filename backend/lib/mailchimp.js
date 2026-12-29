@@ -76,6 +76,18 @@ export async function setMailchimpTags(email, add, remove) {
   return { ok: true, changed: tags.length };
 }
 
+// Emails greet people by FNAME, so it must hold the first name only. People do type their full
+// name into the first-name box (or into both). Only fixes what is certain: a first name that
+// merely has two words ("Mary Ann") is left as it is.
+export function splitNames(first, last) {
+  const tidy = (v) => String(v || "").trim().replace(/\s+/g, " ");
+  let f = tidy(first), l = tidy(last);
+  const same = f.toLowerCase() === l.toLowerCase();
+  if ((!f || same) && l.includes(" ")) { const i = l.indexOf(" "); f = l.slice(0, i); l = l.slice(i + 1); }
+  else if (l && f.toLowerCase().endsWith(" " + l.toLowerCase())) f = f.slice(0, -l.length).trim();
+  return { first: f, last: l };
+}
+
 // Upsert the subscriber (never overwrites an existing "subscribed" status), set merge
 // fields (name/phone/address), then add tags. mergeFields is optional.
 export async function subscribeToMailchimp(email, tags, mergeFields) {
@@ -86,7 +98,13 @@ export async function subscribeToMailchimp(email, tags, mergeFields) {
 
   const body = { email_address: clean, status_if_new: "subscribed" };
   const hasMerge = mergeFields && Object.keys(mergeFields).length;
-  if (hasMerge) body.merge_fields = mergeFields;
+  if (hasMerge) {
+    body.merge_fields = Object.assign({}, mergeFields);
+    if (mergeFields.LNAME) {
+      const n = splitNames(mergeFields.FNAME, mergeFields.LNAME);
+      Object.assign(body.merge_fields, { FNAME: n.first, LNAME: n.last });
+    }
+  }
   try {
     await mc("lists/" + LIST + "/members/" + hash, "PUT", body);
   } catch (e) {
